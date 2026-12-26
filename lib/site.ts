@@ -8,4 +8,4 @@ export const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const SITE_TITLE = "Amar Kumar — Java Full Stack Developer";
 export const SITE_DESCRIPTION =
-  "Java Full Stack Developer in New Delhi building enterprise healthcare applications with Java, Spring Boot, React.js, SQL and REST APIs, and integrating AI with Spring AI and Azure OpenAI.";
+  "Java full stack developer in New Delhi building secure enterprise systems with Java, Spring Boot and React, and governed AI applications with Spring AI and Azure OpenAI.";

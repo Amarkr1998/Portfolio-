@@ -31,10 +31,10 @@ export const WORK_TONE: Record<Evidence | "github", Tone> = {
 // Keyword rules, checked in order (more specific first). Matching is on the
 // lower-cased technology name.
 const RULES: [Tone, string[]][] = [
-  ["ai", ["spring ai", "openai", "rag", "agent", "langgraph", "llm", "autogen", "ollama", "human-in-the-loop", "hitl", "xgboost", "lightgbm", "shap", "mlflow", "ai"]],
-  ["security", ["spring security", "oauth", "jwt", "keycloak", "rbac", "kafka", "rabbitmq"]],
-  ["testing", ["junit", "mockito", "testcontainers", "integration testing", "testing"]],
-  ["cloud", ["docker", "kubernetes", "helm", "terraform", "github actions", "container apps", "blob storage", "azure monitor", "cloudwatch", "ci/cd", "aws", "azure"]],
+  ["ai", ["spring ai", "openai", "rag", "agent", "langgraph", "llm", "autogen", "ollama", "human-in-the-loop", "hitl", "mcp", "prompt", "embeddings", "xgboost", "lightgbm", "shap", "mlflow", "ai"]],
+  ["security", ["spring security", "oauth", "jwt", "keycloak", "rbac", "oidc", "opa", "owasp", "otp", "audit logging", "rate limiting", "kafka", "rabbitmq"]],
+  ["testing", ["junit", "mockito", "playwright", "lean", "tla", "opentelemetry", "prometheus", "grafana", "loki", "testcontainers", "integration testing", "testing"]],
+  ["cloud", ["docker", "tomcat", "kubernetes", "helm", "terraform", "github actions", "container apps", "blob storage", "azure monitor", "cloudwatch", "ci/cd", "aws", "azure"]],
   ["data", ["sql", "mysql", "postgres", "pgvector", "postgis", "redis", "neo4j", "flyway"]],
   ["frontend", ["react", "javascript", "typescript", "next.js", "html", "css", "chrome extension", "electron", "streamlit", "vite"]],
   ["backend", ["java", "spring", "hibernate", "rest", "maven", "python", "fastapi", "microservices", "gateway", "discovery", "event-driven", "distributed"]],

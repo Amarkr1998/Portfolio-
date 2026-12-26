@@ -1,15 +1,9 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { THEME_STORAGE_KEY } from "@/lib/init-scripts";
 
 export type Theme = "dark" | "light";
-
-export const THEME_STORAGE_KEY = "theme";
-
-// Runs inline in <head> before first paint (see app/layout.tsx): a stored
-// manual choice wins, otherwise the system preference — and while no manual
-// choice exists, later system changes are followed live.
-export const themeInitScript = `(function(){try{var d=document.documentElement,k='${THEME_STORAGE_KEY}',m=window.matchMedia('(prefers-color-scheme: light)'),s=localStorage.getItem(k);d.setAttribute('data-theme',s==='light'||s==='dark'?s:(m.matches?'light':'dark'));m.addEventListener('change',function(e){try{if(!localStorage.getItem(k))d.setAttribute('data-theme',e.matches?'light':'dark')}catch(_){}})}catch(e){}})();`;
 
 function readTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";

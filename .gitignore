@@ -43,3 +43,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tests and evaluations
+/test-results/
+/playwright-report/
+/evals/last-run.json

@@ -5,15 +5,10 @@ import { techTone, toneVar } from "@/lib/tones";
 // A sequence diagram of the layers a case study describes — explicitly
 // marked conceptual, and never more detailed than the written evidence.
 // Each node takes its technology's category colour (lib/tones.ts).
-export default function FlowDiagram({ flow, fig }: { flow: CaseStudy["flow"]; fig: string }) {
+export default function FlowDiagram({ flow }: { flow: CaseStudy["flow"] }) {
   return (
     <figure className="reg-marks m-0 rounded-[var(--radius-lg)] border border-line bg-bg-alt p-5 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="annot">Fig. {fig}</span>
-        <span className="annot tone-text rounded-sm border border-line px-2 py-0.5">Conceptual</span>
-      </div>
-
-      <ol className="relative mt-6 grid gap-2.5">
+      <ol className="relative grid gap-2.5">
         {flow.nodes.map((n, i) => (
           <li
             key={n.label}

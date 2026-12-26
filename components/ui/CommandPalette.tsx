@@ -17,9 +17,13 @@ import {
   Copy,
   Search,
   BookOpen,
+  Network,
+  FlaskConical,
+  Layers,
 } from "lucide-react";
 import { useUIState } from "@/components/providers/UIStateProvider";
-import { caseStudies, socials } from "@/data/portfolio";
+import { caseStudies, independentProjects, repoUrl, socials } from "@/data/portfolio";
+import { applyMode, MODES } from "@/hooks/useMode";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useTheme } from "@/hooks/useTheme";
@@ -29,6 +33,7 @@ type Command = {
   id: string;
   label: string;
   group: string;
+  search?: string; // extra words that find it, such as technologies
   icon: React.ComponentType<{ size?: number; className?: string }>;
   action: () => void;
 };
@@ -68,21 +73,33 @@ export default function CommandPalette() {
       }
     };
     return [
-      { id: "stack", label: "Tech stack map", group: "Navigate", icon: Wrench, action: () => goToSection("stack") },
-      { id: "work", label: "Selected work", group: "Navigate", icon: FolderGit2, action: () => goToSection("work") },
+      { id: "stack", label: "Technology", group: "Navigate", icon: Wrench, action: () => goToSection("stack") },
+      { id: "work", label: "Client work", group: "Navigate", icon: FolderGit2, action: () => goToSection("work") },
       { id: "projects", label: "Independent projects", group: "Navigate", icon: FolderGit2, action: () => goToSection("projects") },
       { id: "experience", label: "Experience", group: "Navigate", icon: Briefcase, action: () => goToSection("experience") },
-      { id: "expertise", label: "Expertise", group: "Navigate", icon: Wrench, action: () => goToSection("expertise") },
       { id: "about", label: "About", group: "Navigate", icon: User, action: () => goToSection("about") },
       { id: "contact", label: "Contact", group: "Navigate", icon: Mail, action: () => goToSection("contact") },
       ...caseStudies.map((c) => ({
         id: `cs-${c.slug}`,
         label: `${c.title} case study`,
+        search: `${c.kind} ${c.stack.join(" ")}`,
         group: "Case studies",
         icon: BookOpen,
         action: () => router.push(`/work/${c.slug}`),
       })),
-      { id: "recruiter", label: "Recruiter view", group: "Actions", icon: UserRound, action: () => router.push("/recruiter") },
+      ...independentProjects.map((p) => ({
+        id: `gh-${p.repo}`,
+        label: p.title,
+        search: `${p.domain} ${p.stack.join(" ")}`,
+        group: "GitHub projects",
+        icon: GithubIcon,
+        action: () => window.open(repoUrl(p.repo), "_blank", "noopener,noreferrer"),
+      })),
+      { id: "arch", label: "Architecture explorer", group: "Navigate", icon: Network, action: () => router.push("/architecture") },
+      { id: "lab", label: "AI engineering lab", group: "Navigate", icon: FlaskConical, action: () => router.push("/lab") },
+      { id: "recruiter", label: "One-page summary", group: "Navigate", icon: UserRound, action: () => router.push("/recruiter") },
+      { id: "hindi", label: "हिन्दी में परिचय (Hindi)", group: "Navigate", icon: User, action: () => router.push("/hi") },
+      ...MODES.map((m) => ({ id: `mode-${m.id}`, label: `${m.label} mode`, search: m.hint, group: "View", icon: Layers, action: () => applyMode(m.id) })),
       { id: "ask-ai", label: "Ask Amar AI", group: "Actions", icon: MessageCircleQuestion, action: () => setAiChatOpen(true) },
       { id: "resume", label: "View resume", group: "Actions", icon: FileText, action: () => window.open(socials.resumeFile, "_blank", "noopener") },
       { id: "resume-dl", label: "Download resume", group: "Actions", icon: FileDown, action: downloadResume },
@@ -107,7 +124,11 @@ export default function CommandPalette() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
-    return commands.filter((c) => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q));
+    const terms = q.split(/\s+/);
+    const hay = (c: Command) => `${c.label} ${c.group} ${c.search ?? ""}`.toLowerCase();
+    return commands
+      .filter((c) => terms.every((t) => hay(c).includes(t)))
+      .sort((a, b) => Number(b.label.toLowerCase().includes(q)) - Number(a.label.toLowerCase().includes(q)));
   }, [commands, query]);
 
   // Reset selection/query when the palette opens or the query changes —
@@ -123,12 +144,7 @@ export default function CommandPalette() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCommandPaletteOpen(!commandPaletteOpen);
-      } else if (e.key === "Escape" && commandPaletteOpen) {
-        setCommandPaletteOpen(false);
-      }
+      if (e.key === "Escape" && commandPaletteOpen) setCommandPaletteOpen(false);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -206,7 +222,7 @@ export default function CommandPalette() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder="Jump to a section, case study or action…"
+                  placeholder="Search projects, technologies, pages and actions"
                   className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-3"
                   aria-label="Search commands"
                   role="combobox"

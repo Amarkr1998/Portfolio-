@@ -5,10 +5,10 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const C = {
-  bg: "#080D19",
+  bg: "#05070C",
   fg: "#F2F6FC",
   fg2: "#A9B8CE",
-  accent: "#5B9CFF",
+  accent: "#6B9BFF",
   line: "rgba(169,184,206,0.16)",
 };
 
@@ -28,7 +28,7 @@ export function renderOgImage({ eyebrow, title, subtitle }: { eyebrow: string; t
           justifyContent: "space-between",
           gap: 48,
           padding: "60px 72px",
-          background: `radial-gradient(circle at 82% 45%, rgba(91,156,255,0.22), transparent 42%), radial-gradient(circle at 8% 100%, rgba(167,139,250,0.16), transparent 40%), ${C.bg}`,
+          background: `radial-gradient(circle at 82% 45%, rgba(47,98,255,0.22), transparent 42%), radial-gradient(circle at 8% 100%, rgba(167,139,250,0.16), transparent 40%), ${C.bg}`,
           color: C.fg,
           fontFamily: "sans-serif",
         }}

@@ -1,32 +1,39 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Tokens — "Precision Engineering"
-   Dark is the default. [data-theme] is set before first paint by the inline
-   script in app/layout.tsx (stored choice, else system preference). The
-   media-query block covers visitors with JavaScript disabled.
+   Tokens — "Cinematic Intelligence": obsidian, midnight navy, platinum, cobalt,
+   with cyan and ultraviolet kept for small accents.
+   Dark is the default. A stored light choice is applied before first paint by
+   lib/init-scripts.ts.
    ========================================================================== */
 
-:root {
+/* .on-dark keeps the cinematic scenes dark in both themes. */
+:root,
+.on-dark,
+.stage,
+.over-hero[data-scrolled="false"]:not([data-menu="true"]) {
   /* colour */
-  --bg: #080d19;
-  --bg-alt: #0d1526;
-  --surface: #121e33;
-  --surface-2: #192942;
-  --fg: #f2f6fc;
-  --fg-2: #a9b8ce;
-  --fg-3: #8a9bb5;
-  --accent: #5b9cff;
-  --accent-2: #a78bfa;
-  --teal: #46d7c3;
-  --on-accent: #061022;
-  --line: rgb(169 184 206 / 0.13);
-  --line-strong: rgb(169 184 206 / 0.26);
-  --line-accent: rgb(91 156 255 / 0.55);
-  --glow-1: rgb(91 156 255 / 0.16);
-  --glow-2: rgb(167 139 250 / 0.12);
+  --bg: #070b17;
+  --bg-alt: #0a1020;
+  --surface: #101930;
+  --surface-2: #17223f;
+  --fg: #f5f8ff;
+  --fg-2: #c4d0e6;
+  --fg-3: #9dacc9;
+  --platinum: linear-gradient(100deg, #ffffff 0%, #c3cbd8 38%, #f3f6fa 58%, #97a3b6 100%);
+  --accent: #8fb3ff;
+  --accent-2: #b79cff;
+  --ember: #ffa564; /* live signals: Java's warm note against the cobalt */
+  --cta: #2b5cf6;
+  --teal: #55d3e6;
+  --on-accent: #04102b;
+  --line: rgb(160 184 230 / 0.17);
+  --line-strong: rgb(160 184 230 / 0.32);
+  --line-accent: rgb(107 155 255 / 0.55);
+  --glow-1: rgb(47 98 255 / 0.32);
+  --glow-2: rgb(132 98 245 / 0.1);
   --grid-line: rgb(169 184 206 / 0.055);
-  --header-bg: rgb(8 13 25 / 0.78);
+  --header-bg: #070b17;
 
   /* Category hues — used only where colour is data: tech chip dots, the stack
      map and the hero illustration. Muted, even brightness; each >= 4.5:1 as text. */
@@ -38,6 +45,8 @@
   --c-cloud: #e393b9;
   --c-testing: #9aa8bf;
   --danger: #f28b8b;
+  --ok: #5fd0a0;
+  --warn: #e6b95c;
 
 
 
@@ -47,20 +56,20 @@
   --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 70px -30px rgb(0 0 0 / 0.85);
 
   /* type */
-  --font-display: var(--font-sora), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-code: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-code: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* layout */
-  --container: 76rem;
+  --container: 82rem;
   --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
   --section-y: clamp(4.5rem, 3rem + 6vw, 8.5rem);
-  --header-h: 4rem;
+  --header-h: 4.5rem;
 
   /* radii */
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 20px;
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -80,17 +89,20 @@
   --fg: #14213a;
   --fg-2: #52637b;
   --fg-3: #5a6a82;
-  --accent: #245ecc;
+  --accent: #1f4fd6;
+  --ember: #a8480a;
+  --cta: #1f4fd6;
+  --platinum: linear-gradient(100deg, #14213a, #41506a 45%, #14213a);
   --accent-2: #7150bd;
   --teal: #0e7469;
   --on-accent: #ffffff;
   --line: rgb(20 33 58 / 0.11);
   --line-strong: rgb(20 33 58 / 0.22);
-  --line-accent: rgb(36 94 204 / 0.5);
-  --glow-1: rgb(36 94 204 / 0.1);
+  --line-accent: rgb(31 79 214 / 0.5);
+  --glow-1: rgb(31 79 214 / 0.1);
   --glow-2: rgb(113 80 189 / 0.08);
   --grid-line: rgb(20 33 58 / 0.05);
-  --header-bg: rgb(245 247 252 / 0.84);
+  --header-bg: #f5f7fc;
 
   --c-backend: #2457c5;
   --c-frontend: #0b6e8c;
@@ -100,6 +112,8 @@
   --c-cloud: #a33a6e;
   --c-testing: #4a5a73;
   --danger: #b42335;
+  --ok: #0b7a4e;
+  --warn: #85560a;
 
 
 
@@ -108,41 +122,6 @@
   --shadow-lg: 0 2px 4px rgb(20 33 58 / 0.05), 0 28px 60px -28px rgb(20 33 58 / 0.3);
 
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    --bg: #f5f7fc;
-    --bg-alt: #eaf0f8;
-    --surface: #ffffff;
-    --surface-2: #ffffff;
-    --fg: #14213a;
-    --fg-2: #52637b;
-    --fg-3: #5a6a82;
-    --accent: #245ecc;
-    --accent-2: #7150bd;
-    --teal: #0e7469;
-    --on-accent: #ffffff;
-    --line: rgb(20 33 58 / 0.11);
-    --line-strong: rgb(20 33 58 / 0.22);
-    --line-accent: rgb(36 94 204 / 0.5);
-    --glow-1: rgb(36 94 204 / 0.1);
-    --glow-2: rgb(113 80 189 / 0.08);
-    --grid-line: rgb(20 33 58 / 0.05);
-    --header-bg: rgb(245 247 252 / 0.84);
-
-  --c-backend: #2457c5;
-  --c-frontend: #0b6e8c;
-  --c-data: #0b7a5e;
-  --c-security: #85560a;
-  --c-ai: #6346c4;
-  --c-cloud: #a33a6e;
-  --c-testing: #4a5a73;
-  --danger: #b42335;
-
-
-    color-scheme: light;
-  }
 }
 
 @theme inline {
@@ -156,6 +135,7 @@
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-teal: var(--teal);
+  --color-ember: var(--ember);
   --color-on-accent: var(--on-accent);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -193,7 +173,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.65;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
@@ -264,6 +244,20 @@ p {
   padding-block: var(--section-y);
 }
 
+.display-2xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 1.4rem + 4.2vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.038em;
+}
+
+@media (min-width: 1024px) {
+  .display-2xl {
+    font-size: clamp(3.25rem, -1rem + 6.7vw, 5rem); /* stays left of the 3D form */
+  }
+}
+
 .display-xl {
   font-family: var(--font-display);
   font-weight: 600;
@@ -289,7 +283,7 @@ p {
 }
 
 .lede {
-  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
   line-height: 1.65;
   color: var(--fg-2);
   max-width: 62ch;
@@ -302,9 +296,9 @@ p {
 /* Compact technical annotation — monospace is reserved for these. */
 .annot {
   font-family: var(--font-code);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fg-2);
 }
@@ -358,6 +352,13 @@ p {
 }
 
 /* Brand hairline: blue into violet, fading out. */
+.text-platinum {
+  background: var(--platinum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .brand-rule {
   height: 1px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2) 45%, transparent);
@@ -373,11 +374,11 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 2.75rem;
-  padding: 0 1.15rem;
+  min-height: 3rem;
+  padding: 0 1.4rem;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 550;
   line-height: 1;
   white-space: nowrap;
@@ -403,15 +404,15 @@ p {
 }
 .btn-sm {
   min-height: 2.25rem;
-  padding: 0 0.85rem;
-  font-size: 0.8125rem;
+  padding: 0 0.95rem;
+  font-size: 0.9375rem;
   border-radius: var(--radius-sm);
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 8px 22px -12px var(--accent);
+  background: var(--cta);
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 12px 32px -10px var(--cta);
 }
 .btn-secondary {
   background: color-mix(in srgb, var(--surface) 70%, transparent);
@@ -424,8 +425,8 @@ p {
 
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 88%, var(--fg));
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, 0 12px 28px -12px var(--accent);
+    background: color-mix(in srgb, var(--cta) 88%, #000);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 16px 40px -10px var(--cta);
   }
   .btn-secondary:hover:not(:disabled) {
     border-color: var(--line-accent);
@@ -497,11 +498,11 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.28rem 0.6rem;
+  padding: 0.34rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 60%, transparent);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.3;
   color: var(--fg-2);
 }
@@ -509,6 +510,44 @@ p {
 /* ==========================================================================
    Surfaces
    ========================================================================== */
+
+.on-dark {
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+/* Depth behind transparent 3D canvases. */
+.scene-bg {
+  background:
+    radial-gradient(60% 60% at 42% 46%, rgb(43 92 246 / 0.34), transparent 70%),
+    radial-gradient(45% 45% at 82% 88%, rgb(140 100 255 / 0.2), transparent 70%),
+    var(--bg);
+}
+
+/* Layered glass for controls that float over a 3D scene. */
+.glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02)), rgb(12 19 38 / 0.9);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.09) inset, var(--shadow-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Brushed-metal frame around each credential. */
+.credential {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(135deg, #e9edf4, #7d899d 28%, #dfe5ee 50%, #5d687b 72%, #c9d1dd) border-box;
+  box-shadow: var(--shadow-md);
+}
 
 .panel {
   background: var(--surface);
@@ -578,8 +617,6 @@ p {
 .site-header[data-scrolled="true"] {
   background: var(--header-bg);
   border-bottom-color: var(--line);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
 }
 /* No backdrop-filter while the mobile menu is open: it would make the header
    the containing block for the menu's fixed positioning. */
@@ -650,6 +687,529 @@ p {
   }
 }
 
+/* ==========================================================================
+   Experience modes. <html data-mode> is set before first paint
+   (hooks/useMode.ts). An element with data-modes="a b" shows only in those
+   modes. Without JavaScript nothing is hidden.
+   ========================================================================== */
+html[data-mode="cinematic"] [data-modes]:not([data-modes~="cinematic"]),
+html[data-mode="recruiter"] [data-modes]:not([data-modes~="recruiter"]),
+html[data-mode="engineering"] [data-modes]:not([data-modes~="engineering"]),
+html[data-mode="lite"] [data-modes]:not([data-modes~="lite"]) {
+  display: none !important;
+}
+
+/* Recruiter: tighter and faster to scan. */
+html[data-mode="recruiter"] {
+  --section-y: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+}
+
+html[data-mode="lite"] *,
+html[data-mode="lite"] *::before,
+html[data-mode="lite"] *::after {
+  animation: none !important;
+  transition-duration: 0.001ms !important;
+  backdrop-filter: none !important;
+}
+
+/* Opening sequence. It plays on the real hero content, so there is no overlay
+   to wait behind: any key, click or scroll ends it (components/world/World.tsx). */
+html[data-intro="play"] .intro-in {
+  animation: intro-in 900ms var(--ease-out) both;
+  animation-delay: calc(var(--at, 0) * 1ms);
+}
+html[data-intro="play"] .site-header {
+  animation: intro-in 700ms var(--ease-out) 3600ms both;
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(12px);
+  }
+}
+/* ---- Ask Amar AI ---- */
+.ai-launch {
+  background: #0b1226;
+  border: 1px solid var(--line-accent);
+  box-shadow: 0 0 34px -6px rgb(47 98 255 / 0.65), 0 14px 34px -14px #000;
+  transition: transform var(--dur-control) var(--ease-out), box-shadow var(--dur-control) var(--ease-out);
+}
+.ai-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 46px -4px rgb(47 98 255 / 0.85), 0 14px 34px -14px #000;
+}
+.agent-panel {
+  position: fixed;
+  z-index: 95;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(70% 34% at 50% 26%, rgb(43 92 246 / 0.3), transparent),
+    radial-gradient(60% 30% at 100% 100%, rgb(24 120 170 / 0.2), transparent),
+    linear-gradient(#0a1126, #060a17);
+  color: var(--fg);
+  box-shadow: 0 30px 90px -20px #000, 0 0 90px -26px rgb(47 98 255 / 0.9), inset 0 1px 0 rgb(160 200 255 / 0.22);
+}
+@media (min-width: 1024px) {
+  .agent-panel {
+    inset: calc(var(--header-h) + 0.75rem) 1rem 1rem auto;
+    width: 31rem;
+    border-radius: var(--radius-lg);
+    transition: width var(--dur-card) var(--ease-out);
+  }
+  .agent-panel[data-wide="true"] {
+    width: min(56rem, calc(100vw - 2rem));
+  }
+}
+/* A signal crosses the panel while the agent works. */
+.agent-beam {
+  position: relative;
+  height: 1px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--line-strong);
+}
+.agent-panel[data-busy="true"] .agent-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--teal), var(--ember), transparent);
+  animation: agent-beam 1.3s linear infinite;
+}
+@keyframes agent-beam {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+/* One list, not a grid of cards: rows are quicker to compare. */
+.agent-tasks {
+  border-top: 1px solid var(--line-strong);
+}
+.agent-task {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.8rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line-strong);
+  transition: background var(--dur-control);
+}
+.agent-go {
+  flex-shrink: 0;
+  color: var(--fg-3);
+  transition: transform var(--dur-control) var(--ease-out), color var(--dur-control);
+}
+.agent-task:hover {
+  background: linear-gradient(90deg, rgb(43 92 246 / 0.26), transparent);
+}
+.agent-task:hover .agent-go {
+  color: var(--ember);
+  transform: translateX(3px);
+}
+/* Text fades out under the box instead of being cut by it. */
+.agent-log {
+  mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
+}
+.agent-you {
+  background: linear-gradient(150deg, #2b5cf6, #2342b8);
+}
+.agent-stage {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--fg-2);
+}
+.agent-source {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--fg);
+  transition: border-color var(--dur-control);
+}
+.agent-source:hover {
+  border-color: var(--accent);
+}
+.agent-send:disabled {
+  background: var(--surface-2);
+  color: var(--fg-3);
+  box-shadow: none;
+  opacity: 1;
+}
+.agent-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.agent-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(107 155 255 / 0.22);
+}
+.agent-composer textarea:focus-visible {
+  outline: none; /* the whole composer shows focus */
+}
+.agent-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-panel .agent-beam::after,
+  .agent-panel .agent-steps li::before {
+    animation: none !important;
+  }
+}
+/* What the agent did, as nodes on a line. */
+.agent-steps li {
+  position: relative;
+  padding: 0.2rem 0 0.2rem 1.35rem;
+}
+.agent-steps li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.62rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ok);
+}
+.agent-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.42rem;
+  top: 1.25rem;
+  bottom: -0.45rem;
+  width: 1px;
+  background: var(--line-strong);
+}
+.agent-steps li[data-done="false"]::before {
+  background: var(--ember);
+  box-shadow: 0 0 12px var(--ember);
+  animation: agent-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes agent-pulse {
+  to { opacity: 0.35; }
+}
+
+/* The assistant button would sit on top of "Skip intro". */
+html[data-intro="play"] .ai-launch {
+  visibility: hidden;
+}
+html:not([data-intro="play"]) .intro-only {
+  display: none;
+}
+
+.hero {
+  min-height: 100svh;
+}
+/* ---- The 3D world and what sits on it (components/world) ---- */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #04060d;
+}
+/* See-through sections: the world shows, the copy side stays dark. */
+.stage {
+  position: relative;
+  color: var(--fg);
+  color-scheme: dark;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(4 6 13 / 0.88), rgb(4 6 13 / 0.6) 34%, transparent 58%);
+}
+.chapter {
+  min-height: 100svh;
+  padding-block: calc(var(--header-h) + 3rem) 6rem;
+}
+/* Solid sections slide over the world like sheets. */
+.slab {
+  position: relative;
+  background:
+    radial-gradient(70rem 34rem at 82% 0, var(--glow-1), transparent 70%),
+    var(--bg);
+  border-radius: clamp(1.5rem, 4vw, 3.5rem);
+  box-shadow: 0 -1px 0 var(--line-strong), 0 -40px 90px -30px rgb(43 92 246 / 0.35);
+}
+.slab:has(+ .slab-join),
+section:has(+ .slab-join) > .slab {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.slab-join {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+}
+
+.approach-intro {
+  min-height: 92svh;
+}
+.step {
+  min-height: 84svh;
+}
+.step:last-child {
+  padding-bottom: 16svh;
+}
+.step-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 33rem;
+  padding-left: 1.75rem;
+  border-left: 3px solid var(--line-strong);
+  transition: border-color 500ms var(--ease-out);
+}
+.step[data-current] .step-card {
+  border-color: var(--tone);
+}
+
+.world-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 0 12px #04060d, 0 0 4px #04060d;
+}
+
+/* Captures of each form (npm run stills), placed where the scene draws it. */
+.world-still {
+  position: absolute;
+  top: 50%;
+  left: 74%;
+  height: min(100%, 62.5vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: url("/world/core.webp") center / cover no-repeat;
+  mask-image: radial-gradient(closest-side, #000 74%, transparent);
+}
+.world-still[data-covered="false"][data-form="system"] { background-image: url("/world/system.webp"); }
+.world-still[data-covered="false"][data-form="helix"] { background-image: url("/world/helix.webp"); }
+.world-still[data-covered="false"][data-form="emblem"] { background-image: url("/world/emblem.webp"); }
+/* The opening sequence starts from darkness; afterwards the scene covers the
+   still, so there's no reason to download it. */
+html[data-intro="play"] .world-still,
+html[data-intro="done"] .world-still[data-covered="true"] {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .world-still {
+    top: 27%;
+    left: 50%;
+    height: 56%;
+  }
+  /* The form fills the top of the screen; the copy rides on a sheet below it. */
+  .stage::before {
+    display: none;
+  }
+  .sheet {
+    margin-top: 40svh;
+    padding-top: 3.5rem;
+    background: linear-gradient(180deg, transparent, rgb(4 6 13 / 0.94) 3.5rem);
+  }
+  .chapter {
+    padding-block: 1px; /* keeps the sheet's margin inside */
+    align-items: flex-start;
+  }
+  .approach-intro {
+    min-height: 0;
+    padding-bottom: 40svh;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .step,
+  .step:last-child {
+    min-height: 100svh;
+    justify-content: flex-end;
+    padding-bottom: 1.25rem;
+  }
+  .step-card {
+    max-width: none;
+    padding: 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: #0a1021;
+  }
+  .step-card .lede {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+}
+@media (max-width: 1239px) {
+  .world-label {
+    display: none;
+  }
+}
+html[data-mode="recruiter"] :is(.approach-intro, .step, .chapter) {
+  min-height: 0;
+  padding-block: 1.75rem;
+}
+html[data-mode="recruiter"] .approach-intro {
+  padding-top: 4rem;
+}
+
+/* Artwork from the same world in the empty side of a page header. */
+.page-art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: max(-6rem, calc((100vw - var(--container)) / 2 - 4rem));
+  height: 34rem;
+  aspect-ratio: 1;
+  background: center / cover no-repeat;
+  mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  pointer-events: none;
+}
+.page-art-dim {
+  height: 46rem;
+  top: -6rem;
+  opacity: 0.26;
+}
+:root[data-theme="light"] .page-art:not(.page-art-dim) {
+  display: none; /* drawn for a dark ground */
+}
+@media (max-width: 1099px) {
+  .page-art {
+    display: none; /* also saves the download */
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .step-card {
+    max-width: 27rem;
+  }
+}
+
+/* ---- Featured projects ---- */
+.feature {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--tone) 38%, transparent);
+  border-radius: clamp(1.25rem, 3vw, 2rem);
+  background:
+    radial-gradient(48rem 26rem at 100% 0, color-mix(in srgb, var(--tone) 24%, transparent), transparent 70%),
+    linear-gradient(180deg, #111b36, #0a1123);
+}
+.flow-strip {
+  position: relative;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.flow-strip ol {
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+}
+.flow-strip li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.flow-node {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid var(--tone);
+  background: #0c1429;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tone) 65%, transparent);
+}
+.flow-line {
+  position: absolute;
+  left: calc(0.5625rem - 1px);
+  top: 0.8rem;
+  bottom: 0.8rem;
+  width: 2px;
+  background: color-mix(in srgb, var(--tone) 45%, transparent);
+}
+@media (min-width: 1024px) {
+  .flow-strip ol {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .flow-strip li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flow-line {
+    inset: calc(0.5625rem - 1px) 0 auto 0;
+    width: auto;
+    height: 2px;
+    overflow: hidden;
+  }
+  .flow-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 16%;
+    background: linear-gradient(90deg, transparent, #fff);
+    animation: flow-run 4.5s linear infinite;
+  }
+}
+@keyframes flow-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(725%); }
+}
+
+html[data-mode="recruiter"] .hero {
+  min-height: 0;
+}
+
+.flow-dash {
+  animation: flow-dash 0.9s linear infinite;
+}
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+
+/* Reading progress on long pages. */
+.read-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 60;
+    background: var(--accent);
+    transform-origin: left;
+    animation: read-progress linear both;
+    animation-timeline: scroll();
+  }
+}
+@keyframes read-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* Hero load sequence — runs once, CSS only. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-in {
@@ -657,13 +1217,13 @@ p {
     animation-delay: calc(var(--i, 0) * 70ms + 60ms);
   }
 }
+/* Movement only: fading the main text in from nothing delays the point at
+   which the page counts as painted. */
 @keyframes hero-in {
   from {
-    opacity: 0;
     transform: translateY(14px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Sora } from "next/font/google";
+import { Geist, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { UIStateProvider } from "@/components/providers/UIStateProvider";
 import ClientWidgets from "@/components/providers/ClientWidgets";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import { themeInitScript } from "@/hooks/useTheme";
-import { caseStudies, certification, education, profile, skillGroups, socials } from "@/data/portfolio";
+import { modeInitScript, themeInitScript } from "@/lib/init-scripts";
+import { caseStudies, credentials, education, profile, skillGroups, socials } from "@/data/portfolio";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 // next/font downloads these at build time and serves them from this origin —
 // no runtime requests to Google.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["500", "600"], display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap", preload: false });
+const display = Space_Grotesk({ variable: "--font-space", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -25,7 +25,11 @@ export const metadata: Metadata = {
   keywords: [
     "Amar Kumar",
     "Java Full Stack Developer",
-    "Java Developer",
+    "Java Full Stack Engineer",
+    "Spring Boot Developer",
+    "Agentic AI Developer",
+    "Enterprise Application Developer",
+    "Java AI Engineer",
     "Spring Boot",
     "React.js",
     "REST APIs",
@@ -52,18 +56,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#080D19" },
-    { media: "(prefers-color-scheme: light)", color: "#F5F7FC" },
-  ],
+  themeColor: "#05070c",
   // Lets the chat panel shrink with the on-screen keyboard instead of
   // being covered by it.
   interactiveWidget: "resizes-content",
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
   name: profile.name,
   jobTitle: profile.title,
   description: profile.summary,
@@ -72,33 +73,40 @@ const personJsonLd = {
   address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
   worksFor: { "@type": "Organization", name: profile.current.company },
   alumniOf: { "@type": "CollegeOrUniversity", name: education.institution },
-  hasCredential: {
+  hasCredential: credentials.map((c) => ({
     "@type": "EducationalOccupationalCredential",
-    name: certification.name,
+    name: c.name,
     credentialCategory: "certification",
-    recognizedBy: { "@type": "Organization", name: certification.issuer },
-    url: certification.url,
-  },
+    recognizedBy: { "@type": "Organization", name: c.issuer },
+    ...(c.url ? { url: c.url } : {}),
+  })),
   knowsAbout: Array.from(
     new Set(skillGroups.flatMap((g) => g.skills.filter((s) => s.evidence?.length).map((s) => s.name)))
   ),
   sameAs: [socials.linkedin, socials.github],
   subjectOf: caseStudies.map((c) => ({ "@type": "CreativeWork", name: c.title, url: `${SITE_URL}/work/${c.slug}` })),
 };
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "ProfilePage", "@id": `${SITE_URL}/#profile`, url: SITE_URL, name: SITE_TITLE, mainEntity: { "@id": person["@id"] } },
+    person,
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${sora.variable} antialiased`}
+      className={`${geist.variable} ${mono.variable} ${display.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
-        {/* Applies the stored or system theme before first paint — no flash. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Applies the stored theme and experience mode before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + modeInitScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </head>
       <body className="flex min-h-dvh flex-col">

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 
 type UIState = {
   commandPaletteOpen: boolean;
@@ -19,6 +19,19 @@ export function UIStateProvider({ children }: { children: ReactNode }) {
   const toggleCommandPalette = useCallback(() => {
     setCommandPaletteOpen((v) => !v);
   }, []);
+
+  // Here rather than in the palette, whose code loads later: the shortcut works
+  // as soon as the page is interactive.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        toggleCommandPalette();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleCommandPalette]);
 
   return (
     <UIStateContext.Provider

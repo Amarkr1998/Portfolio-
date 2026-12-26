@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
+    ...["architecture", "lab", "hi"].map((p) => ({ url: `${SITE_URL}/${p}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/recruiter`, changeFrequency: "monthly", priority: 0.6 },
   ];
 }

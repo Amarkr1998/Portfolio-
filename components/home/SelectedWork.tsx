@@ -1,92 +1,70 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { caseStudies, type CaseStudy } from "@/data/portfolio";
+import { getCaseStudy, professionalStudies } from "@/data/portfolio";
 import SectionHeader from "@/components/home/SectionHeader";
+import EnterpriseHub from "@/components/home/EnterpriseHub";
 import Tilt from "@/components/ui/Tilt";
-import { CredPreview, EsicPreview } from "@/components/work/Previews";
+import { CredPreview } from "@/components/work/Previews";
 import TechChip from "@/components/ui/TechChip";
 
-function Meta({ study }: { study: CaseStudy }) {
-  return (
-    <p className="annot flex flex-wrap gap-x-3 gap-y-1">
-      <span>{study.employer}</span>
-      {study.client && <span className="text-accent">Client · {study.client}</span>}
-      <span>{study.period}</span>
-    </p>
-  );
-}
-
-function Summary({ study, headingId, featured }: { study: CaseStudy; headingId: string; featured?: boolean }) {
-  return (
-    <div className="flex flex-col">
-      <Meta study={study} />
-      <h3 id={headingId} className={`mt-4 ${featured ? "display-md" : "font-display text-2xl font-semibold tracking-tight"}`}>
-        {study.title}
-      </h3>
-      <p className="mt-1.5 text-fg-2">{study.kind}</p>
-
-      <dl className="mt-7 space-y-5">
-        <div>
-          <dt className="annot text-fg">Problem</dt>
-          <dd className="mt-1.5 text-fg-2">{study.overview.problem}</dd>
-        </div>
-        <div>
-          <dt className="annot text-fg">My contribution</dt>
-          <dd className="mt-1.5 text-fg-2">{study.overview.contribution}</dd>
-        </div>
-      </dl>
-
-      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Core technologies">
-        {study.stack.slice(0, 6).map((t) => (
-          <TechChip key={t} name={t} />
-        ))}
-        {study.stack.length > 6 && <li className="chip border-dashed">+{study.stack.length - 6} more</li>}
-      </ul>
-
-      <div className="mt-8">
-        <Link href={`/work/${study.slug}`} className="btn btn-secondary">
-          Explore Case Study
-          <ArrowRight size={16} className="icon-nudge-x" aria-hidden="true" />
-          <span className="sr-only">: {study.title}</span>
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default function SelectedWork() {
-  const [esic, cred] = caseStudies;
+  const cred = getCaseStudy("credassist360")!;
 
   return (
     <section id="work" aria-labelledby="work-heading" className="section">
       <div className="container-x">
-        <SectionHeader num="02" label="Selected work" title="Professional case studies" id="work-heading">
+        <SectionHeader title="Five projects for one enterprise client" id="work-heading">
           <p>
-            Client and employer work in healthcare. Each study separates what I built from the wider system
-            around it, and previews are conceptual — no client screenshots or data.
+            At Calance I work on ESIC, ESIS, DIPAM, AIAHL and CIL for UTIITSL. Everything shown here is conceptual or synthetic: no client screens, data or endpoints.
           </p>
         </SectionHeader>
 
-        <div className="space-y-8 lg:space-y-10">
-          <article
-            aria-labelledby="study-esic"
-            className="panel card-lift reveal grid gap-10 p-6 sm:p-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:p-12"
-          >
-            <Summary study={esic} headingId="study-esic" featured />
-            <Tilt className="self-center">
-              <EsicPreview />
-            </Tilt>
-          </article>
+        <EnterpriseHub />
 
-          <article
-            aria-labelledby="study-cred"
-            className="panel card-lift reveal grid gap-10 p-6 sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-12 lg:p-10"
-          >
-            <Tilt className="order-last self-center lg:order-first">
-              <CredPreview />
-            </Tilt>
-            <Summary study={cred} headingId="study-cred" />
-          </article>
+        <article
+          aria-labelledby="study-cred"
+          className="reveal mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
+        >
+          <div>
+            <h3 id="study-cred" className="display-md">
+              {cred.title}
+            </h3>
+            <p className="mt-1.5 text-fg-2">
+              {cred.kind}. Built at {cred.employer}
+            </p>
+            <p className="mt-5 text-fg-2">{cred.overview.problem}</p>
+            <p className="mt-3 text-fg-2">{cred.overview.contribution}</p>
+            <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="CredAssist360 technologies">
+              {cred.stack.map((t) => (
+                <TechChip key={t} name={t} />
+              ))}
+            </ul>
+            <Link href="/work/credassist360" className="btn btn-secondary mt-8">
+              CredAssist360 case study
+              <ArrowRight size={16} className="icon-nudge-x" aria-hidden="true" />
+            </Link>
+          </div>
+          <Tilt>
+            <CredPreview />
+          </Tilt>
+        </article>
+
+        {/* Engineering mode puts the decisions on the page. */}
+        <div data-modes="engineering" className="mt-16">
+          <h3 className="display-md">Problems and how they were handled</h3>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {professionalStudies.flatMap((c) =>
+              (c.challenges ?? []).map((x) => (
+                <div key={x.challenge} className="grid gap-2 py-5 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
+                  <dt className="contents">
+                    <span className="text-fg-3">{c.short}</span>
+                    <span className="font-medium text-fg">{x.challenge}</span>
+                  </dt>
+                  <dd className="text-fg-2">{x.solution}</dd>
+                </div>
+              ))
+            )}
+          </dl>
         </div>
       </div>
     </section>
