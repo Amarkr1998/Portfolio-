@@ -24,8 +24,11 @@ export type Message = {
 type Turn = { role: "user" | "assistant"; content: string };
 
 // Safety nets on top of the server's own deadlines, so a request always ends:
-// nothing at all within FIRST_MS, or no ending within TOTAL_MS.
-const FIRST_MS = 30_000;
+// nothing at all within FIRST_MS, or no ending within TOTAL_MS. The server sends
+// its first step before any slow work, normally within half a second. On the
+// live site a request now and then gets no reply at all, so the first silence
+// is retried once, and only the second is reported.
+const FIRST_MS = [7_000, 25_000];
 const TOTAL_MS = 58_000;
 
 const ERRORS = {
@@ -63,6 +66,7 @@ export function useAgent({ page, act }: { page: string; act: (a: Action) => (() 
     setBusy(true);
     const c = new AbortController();
     abort.current = c;
+    let silent = new AbortController(); // ends one attempt, not the whole run
     const started = Date.now();
     let late = false;
     const giveUp = () => {
@@ -70,7 +74,7 @@ export function useAgent({ page, act }: { page: string; act: (a: Action) => (() 
       c.abort();
     };
     const total = setTimeout(giveUp, TOTAL_MS);
-    const first = setTimeout(giveUp, FIRST_MS);
+    let first: ReturnType<typeof setTimeout> | undefined;
     let ended = false;
 
     const on = (e: AgentEvent) => {
@@ -89,12 +93,17 @@ export function useAgent({ page, act }: { page: string; act: (a: Action) => (() 
       }
     };
 
-    try {
+    // Resolves once the reply has begun, with its first bytes.
+    const open = async (wait: number) => {
+      const attempt = (silent = new AbortController());
+      const stop = () => attempt.abort();
+      c.signal.addEventListener("abort", stop, { once: true });
+      first = setTimeout(stop, wait);
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: turns, page }),
-        signal: c.signal,
+        signal: attempt.signal,
         cache: "no-store",
       });
       if (!res.ok || !res.body) {
@@ -102,12 +111,20 @@ export function useAgent({ page, act }: { page: string; act: (a: Action) => (() 
         throw new Error(data.error || "The assistant is temporarily unavailable. Please try again.");
       }
       const reader = res.body.getReader();
+      const start = await reader.read();
+      clearTimeout(first);
+      return { reader, start };
+    };
+
+    try {
+      const { reader, start } = await open(FIRST_MS[0]).catch((err) => {
+        if (!silent.signal.aborted || c.signal.aborted) throw err;
+        return open(FIRST_MS[1]);
+      });
       const decoder = new TextDecoder();
       let buffer = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        clearTimeout(first);
+      for (let r = start; !r.done; r = await reader.read()) {
+        const { value } = r;
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -117,7 +134,7 @@ export function useAgent({ page, act }: { page: string; act: (a: Action) => (() 
     } catch (err) {
       const why =
         (err as Error).name === "AbortError"
-          ? late ? ERRORS.timeout : "Stopped."
+          ? late || !c.signal.aborted ? ERRORS.timeout : "Stopped."
           : err instanceof TypeError ? "Couldn’t reach the assistant. Check your connection and try again." : (err as Error).message;
       change(id, (m) => (m.content ? { note: late ? NOTES.timeout : "Stopped." } : { error: why }));
     } finally {

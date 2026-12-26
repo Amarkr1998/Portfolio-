@@ -24,11 +24,23 @@ export function detectQuality(): Quality {
   return { low, pixelRatio: Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.75) };
 }
 
-/** Throws without WebGL 2, so callers needn't test for it with a second, throwaway context. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
+
+/**
+ * Throws without WebGL 2, or when the processor would have to stand in for a
+ * graphics card: that makes the whole page slow, and the stills look the same.
+ * Callers needn't test for either with a second, throwaway context.
+ */
 export function createRenderer(canvas: HTMLCanvasElement, q: Quality, { alpha = false, antialias = !q.low } = {}) {
   const options = { antialias, powerPreference: "high-performance" } as const;
-  const context = canvas.getContext("webgl2", { ...options, alpha: true, depth: true, stencil: false });
+  const context = canvas.getContext("webgl2", { ...options, alpha: true, depth: true, stencil: false, failIfMajorPerformanceCaveat: true });
   if (!context) throw new Error("NO_WEBGL");
+  // Browsers don't always count their own software renderer as slow.
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  if (info && SOFTWARE.test(String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)))) {
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    throw new Error("SOFTWARE_WEBGL");
+  }
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha, ...options });
   renderer.setPixelRatio(q.pixelRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

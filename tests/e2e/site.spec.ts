@@ -88,13 +88,26 @@ test("reduced motion gets no opening sequence", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveAttribute("data-intro", "play");
 });
 
+// GitHub's machines have none, and the site shows stills there on purpose.
+const needsGraphicsCard = async (page: Page) =>
+  test.skip(
+    await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return !gl || (!!info && /swiftshader|llvmpipe|softpipe|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))));
+    }),
+    "no graphics card"
+  );
+
 test("the 3D hero renders", async ({ page }) => {
   await page.goto("/");
+  await needsGraphicsCard(page);
   await expect.poll(() => page.locator(".world canvas").evaluate((c) => getComputedStyle(c).opacity), { timeout: 20_000 }).toBe("1");
 });
 
 test("scrolling through the approach builds the system layer by layer", async ({ page }) => {
   await page.goto("/");
+  await needsGraphicsCard(page);
   await expect.poll(() => page.locator(".world canvas").evaluate((c) => getComputedStyle(c).opacity), { timeout: 20_000 }).toBe("1");
   for (const n of [1, 3, 5]) {
     await page.locator(`[data-layer="${n}"]`).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -268,4 +281,21 @@ test("a drafted email waits for approval, and a failed answer can be retried", a
   const [popup] = await Promise.all([context.waitForEvent("page"), panel.getByRole("button", { name: "Approve and open email" }).click()]);
   await popup.waitForURL(/google\.com/);
   expect(decodeURIComponent(popup.url())).toContain("Hello Amar, edited");
+});
+
+test("a request that gets no reply is sent again", async ({ page }) => {
+  let tries = 0;
+  await page.route("**/api/ai/chat", (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    if (++tries === 1) return; // never answered
+    return route.fulfill({ contentType: "application/x-ndjson", body: '{"t":"mode","v":"ai"}\n{"t":"text","v":"Second time lucky."}\n{"t":"end","sources":[],"followUps":[]}\n' });
+  });
+  await page.goto("/recruiter");
+  await page.getByRole("button", { name: "Ask Amar AI" }).click();
+  const panel = page.getByRole("dialog", { name: "Ask Amar AI" });
+  await panel.getByLabel("Your question").fill("Hello");
+  await panel.getByLabel("Your question").press("Enter");
+  await expect(panel.getByText("Second time lucky.")).toBeVisible({ timeout: 12_000 });
+  await expect(panel.getByRole("alert")).toHaveCount(0);
+  expect(tries).toBe(2);
 });
