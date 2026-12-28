@@ -336,6 +336,18 @@ test("a request that gets no reply is sent again", async ({ page }) => {
   expect(tries).toBe(2);
 });
 
+test("a page opened without a connection loads by itself after reconnecting", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.goto("/lab");
+  const offline = page.getByRole("heading", { name: /offline/ });
+  await expect(offline).toBeVisible();
+  await context.setOffline(false);
+  await expect(offline).toHaveCount(0, { timeout: 15_000 });
+  await expect(page).toHaveTitle(/lab/i);
+});
+
 test("the Android app downloads, and is hidden on iPhones and in the app itself", async ({ page, browser }) => {
   await page.goto("/");
   const link = page.getByRole("link", { name: "Download Android app" });
