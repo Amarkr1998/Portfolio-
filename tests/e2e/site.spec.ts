@@ -335,3 +335,26 @@ test("a request that gets no reply is sent again", async ({ page }) => {
   await expect(panel.getByRole("alert")).toHaveCount(0);
   expect(tries).toBe(2);
 });
+
+test("the Android app downloads, and is hidden on iPhones and in the app itself", async ({ page, browser }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Download Android app" });
+  const download = page.waitForEvent("download");
+  await link.click();
+  expect((await download).suggestedFilename()).toBe("AmarKumar-Portfolio.apk");
+  const file = await page.request.get((await link.getAttribute("href"))!);
+  expect(file.headers()["content-type"]).toBe("application/vnd.android.package-archive");
+  expect((await file.body()).subarray(0, 2).toString()).toBe("PK");
+
+  for (const userAgent of [
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36",
+  ]) {
+    const context = await browser.newContext({ userAgent });
+    const phone = await context.newPage();
+    await phone.goto("/");
+    await expect(phone.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(phone.getByRole("link", { name: "Download Android app" })).toHaveCount(0);
+    await context.close();
+  }
+});

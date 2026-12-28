@@ -71,6 +71,12 @@ the buttons and lists that sit beside them.
 | Java, Spring AI and pgvector backend | Not built. See [docs/ASSISTANT.md](docs/ASSISTANT.md) |
 | Blog, GitHub contribution graph, analytics | Not built |
 
+## Android app
+
+`android/` is a small app that shows the live site, so site updates reach it without a new release. The signed file is `public/app/AmarKumar-Portfolio.apk`, offered in the Contact section.
+
+To release a new version, raise `VERSION_CODE` in `android/build.sh`, run it (the variables it needs are listed at the top) and replace that file. Sign with the same key every time. The key is not in this repository and must never be added.
+
 ## More
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code fits together, 3D and performance

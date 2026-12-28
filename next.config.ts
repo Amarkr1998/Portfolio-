@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },
+      { source: "/app/:file*.apk", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

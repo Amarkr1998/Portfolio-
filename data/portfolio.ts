@@ -48,6 +48,7 @@ export const socials = {
   phoneDisplay: "+91 70793 86260",
   phoneHref: "tel:+917079386260",
   resumeFile: "/resume/Amar_Kumar_Resume.pdf",
+  androidApp: "/app/AmarKumar-Portfolio.apk", // built from android/
 } as const;
 
 // ---------------------------------------------------------------------------

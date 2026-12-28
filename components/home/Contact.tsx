@@ -1,6 +1,7 @@
 import { ArrowUpRight, FileText, Mail, Phone } from "lucide-react";
 import { contact, socials } from "@/data/portfolio";
 import ContactForm from "@/components/home/ContactForm";
+import AndroidApp from "@/components/ui/AndroidApp";
 import { CopyEmailButton, EmailLink } from "@/components/ui/ContactActions";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
@@ -47,6 +48,7 @@ export default function Contact() {
               </li>
             ))}
           </ul>
+          <AndroidApp />
         </div>
       </div>
     </section>

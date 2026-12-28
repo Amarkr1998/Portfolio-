@@ -48,3 +48,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /evals/last-run.json
+
+# Android signing keys
+*.jks
+*.keystore
