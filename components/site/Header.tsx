@@ -7,40 +7,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Command, Menu, X } from "lucide-react";
 import { navSections, profile, socials } from "@/data/portfolio";
 import { useUIState } from "@/components/providers/UIStateProvider";
+import { useActiveSection } from "@/hooks/useActiveSection";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import ModeSelect from "@/components/ui/ModeSelect";
 import Logo from "@/components/site/Logo";
-
-function useActiveSection(enabled: boolean) {
-  const [active, setActive] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!enabled) return;
-    const els = navSections.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
-        let best: string | null = null;
-        let bestRatio = 0;
-        for (const [id, ratio] of visible) {
-          if (ratio > bestRatio) {
-            best = id;
-            bestRatio = ratio;
-          }
-        }
-        setActive(best);
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.01, 0.25, 0.5] }
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [enabled]);
-
-  return enabled ? active : null;
-}
 
 export default function Header() {
   const pathname = usePathname();

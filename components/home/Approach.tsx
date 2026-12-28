@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import Swipe from "@/components/ui/Swipe";
 import { LAYERS } from "@/components/world/layers";
 
 // Scrolling through these steps assembles the 3D system behind them.
@@ -8,7 +9,7 @@ export default function Approach() {
   return (
     <section id="approach" data-stage="system" aria-labelledby="approach-heading" className="stage">
       <div className="container-x">
-        <header className="approach-intro sheet flex max-w-[38rem] flex-col justify-center">
+        <header className="approach-intro flex max-w-[38rem] flex-col justify-center">
           <h2 id="approach-heading" className="display-2xl">
             How I take AI into an enterprise
           </h2>
@@ -16,7 +17,7 @@ export default function Approach() {
             A model is one layer. The data under it, the Java around it and the people in charge of it decide whether it works. I build from the ground up.
           </p>
         </header>
-        <ol>
+        <Swipe as="ol" className="steps" label="Layers" names={LAYERS.map((l) => l.name)}>
           {LAYERS.map((l, i) => (
             <li key={l.id} data-layer={i + 1} className="step flex flex-col justify-center" style={{ "--tone": l.tone } as CSSProperties}>
               <div className="step-card">
@@ -37,7 +38,7 @@ export default function Approach() {
               </div>
             </li>
           ))}
-        </ol>
+        </Swipe>
       </div>
     </section>
   );

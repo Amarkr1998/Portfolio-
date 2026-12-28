@@ -49,14 +49,28 @@ export default function World() {
           handle.current?.setStage(place.current.stage);
         }
     }, middle);
+    const setLayer = (n: number) => {
+      place.current.layer = n;
+      layers.forEach((l, i) => l.toggleAttribute("data-current", i === n - 1));
+      handle.current?.setBuilt(n);
+    };
     const layerIo = new IntersectionObserver((es) => {
-      for (const e of es)
-        if (e.isIntersecting) {
-          place.current.layer = Number((e.target as HTMLElement).dataset.layer);
-          layers.forEach((l) => l.toggleAttribute("data-current", l === e.target));
-          handle.current?.setBuilt(place.current.layer);
-        }
+      for (const e of es) if (e.isIntersecting) setLayer(Number((e.target as HTMLElement).dataset.layer));
     }, middle);
+    // Beside the scene the steps scroll past; below it they are swiped through.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const row = layers[0]?.parentElement;
+    const onSwipe = () => {
+      if (row && !wide.matches) setLayer(1 + Math.round((row.scrollLeft / Math.max(1, row.scrollWidth - row.clientWidth)) * (layers.length - 1)));
+    };
+    const watchLayers = () => {
+      layerIo.disconnect();
+      if (wide.matches) layers.forEach((l) => layerIo.observe(l));
+      else onSwipe();
+    };
+    watchLayers();
+    row?.addEventListener("scroll", onSwipe, { passive: true });
+    wide.addEventListener("change", watchLayers);
     const seen = new Set<Element>();
     const seenIo = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
@@ -64,8 +78,11 @@ export default function World() {
       handle.current?.setActive(place.current.onScreen && document.visibilityState === "visible");
     });
     stages.forEach((s) => (stageIo.observe(s), seenIo.observe(s)));
-    layers.forEach((l) => layerIo.observe(l));
-    return () => [stageIo, layerIo, seenIo].forEach((io) => io.disconnect());
+    return () => {
+      wide.removeEventListener("change", watchLayers);
+      row?.removeEventListener("scroll", onSwipe);
+      [stageIo, layerIo, seenIo].forEach((io) => io.disconnect());
+    };
   }, []);
 
   useEffect(() => {
@@ -103,7 +120,11 @@ export default function World() {
     };
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
     const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
-    const id = idle(() => void start().catch(() => setVisible(false)), { timeout: 1000 });
+    // Phones show the still first and get the live scene once the page is usable.
+    let id = 0;
+    const wait = window.setTimeout(() => {
+      id = Number(idle(() => void start().catch(() => setVisible(false)), { timeout: 1000 }));
+    }, window.innerWidth < 1024 ? 1800 : 0);
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -118,7 +139,8 @@ export default function World() {
     canvas.addEventListener("webglcontextlost", onLost);
     return () => {
       cancelled = true;
-      cancelIdle(id as number);
+      clearTimeout(wait);
+      cancelIdle(id);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("visibilitychange", apply);
       canvas.removeEventListener("webglcontextlost", onLost);

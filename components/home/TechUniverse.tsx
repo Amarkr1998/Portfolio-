@@ -42,7 +42,7 @@ export default function TechUniverse() {
   return (
     <div className="on-dark overflow-hidden rounded-[var(--radius-lg)] border border-line">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div data-modes="cinematic engineering" className="relative h-[24rem] border-b border-line lg:h-auto lg:min-h-[38rem] lg:border-b-0 lg:border-r">
+        <div data-modes="cinematic engineering" className="relative h-[21rem] border-b sm:h-[26rem] border-line lg:h-auto lg:min-h-[38rem] lg:border-b-0 lg:border-r">
           <GraphCanvas nodes={NODES} edges={EDGES} labels={LABELS} always={ALWAYS} distance={10.6} focus={id} onSelect={setId} />
         </div>
         <div className="flex flex-col gap-6 p-5 sm:p-6">

@@ -8,7 +8,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { createCore } from "./core";
-import { createLoop, createRenderer, disposeScene, pause, type SceneHandle, type SceneOptions } from "./env";
+import { createLoop, createRenderer, disposeScene, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
 import { LAYERS } from "@/components/world/layers";
 
 const BG = "#04060d";
@@ -203,38 +203,6 @@ async function emblemPoints(): Promise<[number, number][]> {
   return out;
 }
 
-// The metal's reflections, painted once onto a small texture. Real environment
-// lighting looks much the same here but its shaders take over a second to
-// compile on a cold start.
-function matcap(lit: boolean) {
-  const S = 256;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  const glow = (x: number, y: number, r: number, color: string) => {
-    const l = g.createRadialGradient(x * S, y * S, 0, x * S, y * S, r * S);
-    l.addColorStop(0, color);
-    l.addColorStop(1, "transparent");
-    g.fillStyle = l;
-    g.fillRect(0, 0, S, S);
-  };
-  const base = g.createLinearGradient(0, 0, 0, S);
-  base.addColorStop(0, lit ? "#b4c0d8" : "#ffffff");
-  base.addColorStop(0.45, lit ? "#3d4a69" : "#8e96a8");
-  base.addColorStop(1, lit ? "#080d1c" : "#2a3040");
-  g.fillStyle = base;
-  g.fillRect(0, 0, S, S);
-  if (lit) {
-    glow(0.12, 0.66, 0.45, "rgb(47 98 255 / 0.95)"); // cobalt
-    glow(0.84, 0.74, 0.42, "rgb(255 128 48 / 0.95)"); // ember
-  }
-  glow(0.36, 0.24, 0.3, "rgb(255 255 255 / 0.95)"); // key light
-  glow(0.74, 0.34, 0.16, "rgb(230 238 255 / 0.55)");
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 // Points on the five layers: a grid with bright edges.
 function systemPoint(i: number) {
   const k = i % 5;
@@ -424,11 +392,11 @@ export async function createWorldScene(
       pointer.x * 0.3 + sy * (0.72 + Math.sin(time * 0.22) * 0.12) + w[2] * time * 0.22 + w[3] * Math.sin(time * 0.35) * 0.28,
       w[2] * -0.24
     );
-    root.scale.setScalar(1 - sy * (wide ? 0.13 : 0.2) - (wide ? 0 : 0.12));
+    root.scale.setScalar(1 - sy * (wide ? 0.13 : 0.32) - (wide ? 0 : 0.12));
     camera.position.set(pointer.x * 0.35, 0.1 - pointer.y * 0.25, 7.9 + (1 - formed) * 0.9);
     camera.lookAt(0, 0, 0);
     // Wide: beside the copy. Narrow: above it.
-    camera.setViewOffset(W, H, wide ? -W * 0.24 : 0, wide ? 0 : H * 0.23, W, H);
+    camera.setViewOffset(W, H, wide ? -W * 0.24 : 0, wide ? 0 : H * (0.23 + sy * 0.025), W, H);
     skyU.uCenter.value.set(wide ? 0.74 : 0.5, wide ? 0.5 : 0.73);
     stars.position.y = stage * 1.4;
 
@@ -497,7 +465,7 @@ export async function createWorldScene(
     bloom?.setSize((W * renderer.getPixelRatio()) / 2, (H * renderer.getPixelRatio()) / 2);
     camera.aspect = W / H;
     skyU.uAspect.value = W / H;
-    wide = W >= 1024;
+    wide = W >= 1024 || H <= 500; // or a phone on its side
     // Squarer desktop windows get a smaller form, so it stays clear of the copy.
     camera.fov = wide ? 44 * Math.max(1, 1.6 / camera.aspect) : Math.min(70, 40 / Math.min(1, camera.aspect * 1.25));
     camera.updateProjectionMatrix();
@@ -530,12 +498,7 @@ export async function createWorldScene(
   renderer.setRenderTarget(null);
   await Promise.all(compiled).catch(() => {});
   await pause();
-  // Each program looks up its uniforms on first use, which blocks for a few
-  // milliseconds. All of them in one frame would be a long task.
-  for (const p of [...(renderer.info.programs ?? [])]) {
-    p.getUniforms();
-    await pause();
-  }
+  await warmUp(renderer);
 
   // The first draw also uploads every buffer, so give it a task of its own.
   if (!reducedMotion) frame(0, 0);

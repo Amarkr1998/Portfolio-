@@ -1,6 +1,5 @@
 // Shared by every WebGL scene.
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export type Quality = { low: boolean; pixelRatio: number };
 
@@ -15,13 +14,14 @@ export type SceneHandle = {
 // Lets the page respond between pieces of set-up work.
 export const pause = () => new Promise<void>((r) => setTimeout(r));
 
-// Few cores, little memory or a small screen: fewer particles, no
-// post-processing, lower pixel ratio.
+// Few cores, little memory or a small screen: fewer particles and no
+// post-processing. Phones have dense screens, where a low pixel ratio looks
+// blurred, so they start sharp and createLoop lowers it if they can't keep up.
 export function detectQuality(): Quality {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const small = window.innerWidth < 900;
-  const low = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || small;
-  return { low, pixelRatio: Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.75) };
+  const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 3;
+  return { low: weak || small, pixelRatio: Math.min(window.devicePixelRatio || 1, weak ? 1.25 : small ? 2 : 1.75) };
 }
 
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
@@ -50,12 +50,45 @@ export function createRenderer(canvas: HTMLCanvasElement, q: Quality, { alpha = 
   return renderer;
 }
 
-// Studio-style reflections for the metal, generated in code: no texture download.
-export function studioEnvironment(renderer: THREE.WebGLRenderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  pmrem.dispose();
-  return target;
+// The metal's reflections, painted once onto a small texture. Real environment
+// lighting looks much the same here but its shaders take over a second to
+// compile on a cold start.
+export function matcap(lit: boolean) {
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  const glow = (x: number, y: number, r: number, color: string) => {
+    const l = g.createRadialGradient(x * S, y * S, 0, x * S, y * S, r * S);
+    l.addColorStop(0, color);
+    l.addColorStop(1, "transparent");
+    g.fillStyle = l;
+    g.fillRect(0, 0, S, S);
+  };
+  const base = g.createLinearGradient(0, 0, 0, S);
+  base.addColorStop(0, lit ? "#b4c0d8" : "#ffffff");
+  base.addColorStop(0.45, lit ? "#3d4a69" : "#8e96a8");
+  base.addColorStop(1, lit ? "#080d1c" : "#2a3040");
+  g.fillStyle = base;
+  g.fillRect(0, 0, S, S);
+  if (lit) {
+    glow(0.12, 0.66, 0.45, "rgb(47 98 255 / 0.95)"); // cobalt
+    glow(0.84, 0.74, 0.42, "rgb(255 128 48 / 0.95)"); // ember
+  }
+  glow(0.36, 0.24, 0.3, "rgb(255 255 255 / 0.95)"); // key light
+  glow(0.74, 0.34, 0.16, "rgb(230 238 255 / 0.55)");
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Compiling shaders on first draw freezes the page. Each program also looks up
+// its uniforms on first use, so that is spread over several tasks.
+export async function warmUp(renderer: THREE.WebGLRenderer) {
+  for (const p of [...(renderer.info.programs ?? [])]) {
+    p.getUniforms();
+    await pause();
+  }
 }
 
 export function disposeScene(scene: THREE.Scene) {

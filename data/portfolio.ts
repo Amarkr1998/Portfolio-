@@ -10,14 +10,14 @@
 export const profile = {
   name: "Amar Kumar",
   firstName: "Amar",
-  title: "Java Full Stack Developer",
+  title: "AI Java Full Stack Developer",
   focus: "Enterprise Applications & Agentic AI",
   location: "New Delhi, India",
   experienceYears: "2+",
   summary:
-    "Java Full Stack Developer with 2+ years of experience building enterprise applications using Java, Spring Boot, React.js, SQL and REST APIs. Professional work includes healthcare dashboards, backend services, complex reporting queries, authentication and AI-assisted application workflows.",
+    "AI Java Full Stack Developer with 2+ years of experience building enterprise applications using Java, Spring Boot, React.js, SQL and REST APIs. Professional work includes healthcare dashboards, backend services, complex reporting queries, authentication and AI-assisted application workflows.",
   current: {
-    role: "Java Full Stack Developer",
+    role: "AI Java Full Stack Developer",
     company: "Calance Software Pvt. Ltd.",
     companyShort: "Calance",
     client: "UTIITSL",
@@ -31,7 +31,7 @@ export const hero = {
   supporting: "Building secure, scalable enterprise systems and intelligent AI-powered applications.",
   facts: [
     { label: "Focus", value: "Java full stack and AI forward deployed engineering" },
-    { label: "Now", value: "Java Full Stack Developer at Calance, for UTIITSL" },
+    { label: "Now", value: "AI Java Full Stack Developer at Calance, for UTIITSL" },
     { label: "Certified", value: "Microsoft Azure AI Apps and Agents Developer" },
   ],
 } as const;
@@ -71,7 +71,7 @@ export const experience: ExperienceEntry[] = [
   {
     id: "calance",
     company: "Calance Software Pvt. Ltd.",
-    role: "Java Full Stack Developer",
+    role: "AI Java Full Stack Developer",
     context: "Client: UTIITSL · Projects: ESIC, ESIS, DIPAM, AIAHL, CIL",
     period: "Sep 2026 – Present",
     start: "2026",
@@ -202,7 +202,7 @@ export const caseStudies: CaseStudy[] = [
     kind: "Healthcare analytics & reporting services",
     employer: "Calance Software Pvt. Ltd.",
     client: "UTIITSL",
-    role: "Java Full Stack Developer",
+    role: "AI Java Full Stack Developer",
     period: "Sep 2026 – Present",
     overview: {
       problem:
@@ -313,7 +313,7 @@ export const caseStudies: CaseStudy[] = [
     kind: "One configurable codebase for seven states",
     employer: "Calance Software Pvt. Ltd.",
     client: "UTIITSL",
-    role: "Java Full Stack Developer",
+    role: "AI Java Full Stack Developer",
     period: "Sep 2026 – Present",
     overview: {
       problem:

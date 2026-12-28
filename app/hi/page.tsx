@@ -4,7 +4,7 @@ import { credentials, education, enterpriseProjects, profile, socials } from "@/
 
 export const metadata: Metadata = {
   title: "हिन्दी में परिचय",
-  description: "अमर कुमार, जावा फ़ुल स्टैक डेवलपर, नई दिल्ली। अनुभव, प्रोजेक्ट, तकनीक और संपर्क का संक्षिप्त परिचय।",
+  description: "अमर कुमार, एआई जावा फ़ुल स्टैक डेवलपर, नई दिल्ली। अनुभव, प्रोजेक्ट, तकनीक और संपर्क का संक्षिप्त परिचय।",
   alternates: { canonical: "/hi" },
   openGraph: { locale: "hi_IN", url: "/hi" },
 };
@@ -15,7 +15,7 @@ export default function HindiPage() {
       <div className="container-x max-w-[56rem] pb-20 pt-[calc(var(--header-h)+3rem)]">
         <h1 className="display-xl !leading-tight">अमर कुमार</h1>
         <p className="lede mt-4">
-          जावा फ़ुल स्टैक डेवलपर, नई दिल्ली। सुरक्षित एंटरप्राइज़ सिस्टम और एआई पर आधारित एप्लिकेशन बनाने का {profile.experienceYears} वर्षों का अनुभव।
+          एआई जावा फ़ुल स्टैक डेवलपर, नई दिल्ली। सुरक्षित एंटरप्राइज़ सिस्टम और एआई पर आधारित एप्लिकेशन बनाने का {profile.experienceYears} वर्षों का अनुभव।
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <a href={socials.resumeFile} download="Amar_Kumar_Resume.pdf" className="btn btn-primary">रिज़्यूमे डाउनलोड करें</a>
@@ -28,7 +28,7 @@ export default function HindiPage() {
           <div className="mt-5 space-y-7">
             <div>
               <h3 className="font-display text-xl font-semibold">Calance Software Pvt. Ltd.</h3>
-              <p className="text-fg-2">जावा फ़ुल स्टैक डेवलपर, सितंबर 2026 से अब तक। क्लाइंट: UTIITSL</p>
+              <p className="text-fg-2">एआई जावा फ़ुल स्टैक डेवलपर, सितंबर 2026 से अब तक। क्लाइंट: UTIITSL</p>
               <p className="mt-2 text-fg-2">
                 जावा, स्प्रिंग बूट और MySQL से स्वास्थ्य सेवा के डैशबोर्ड, REST API और जटिल SQL रिपोर्टिंग। साथ में OTP प्रमाणीकरण, CAPTCHA, ऑडिट लॉगिंग और रेट लिमिटिंग जैसे सुरक्षा कार्य।
               </p>

@@ -7,7 +7,7 @@ import { about, caseStudies, credentials, education, enterpriseProjects, esisSta
 export type Passage = { id: string; title: string; href: string; text: string; keys?: string };
 
 export const PASSAGES: Passage[] = [
-  { id: "profile", title: "Profile", href: "/#about", keys: "who is amar kumar about background introduction years", text: `${profile.name} is a ${profile.title} (${profile.focus}) in ${profile.location} with ${profile.experienceYears} years of experience. ${profile.summary} ${about.paragraphs.join(" ")}` },
+  { id: "profile", title: "Profile", href: "/#about", keys: "who is amar kumar about background introduction years", text: `${profile.name} is an ${profile.title} (${profile.focus}) in ${profile.location} with ${profile.experienceYears} years of experience. ${profile.summary} ${about.paragraphs.join(" ")}` },
   { id: "contact", title: "Contact", href: "/#contact", keys: "contact reach email phone call hire linkedin github message", text: `Email ${socials.emailAddress}. Phone ${socials.phoneDisplay}. LinkedIn ${socials.linkedin}. GitHub ${socials.github}.` },
   { id: "resume", title: "Resume (PDF)", href: socials.resumeFile, keys: "resume cv download pdf", text: `Amar's resume can be downloaded as a PDF at ${socials.resumeFile}.` },
   { id: "education", title: "Education and certifications", href: "/#about", keys: "education degree college university cgpa certification certifications certified certificate credentials", text: `${education.degree}, ${education.institution} (${education.university}), ${education.period}, CGPA ${education.cgpa}. Certifications: ${credentials.map((c) => `${c.name}${c.issued ? ` (${c.issued})` : ""}`).join("; ")}.` },

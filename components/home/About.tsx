@@ -1,4 +1,5 @@
 import { ArrowUpRight, Award, GraduationCap } from "lucide-react";
+import Swipe from "@/components/ui/Swipe";
 import Tilt from "@/components/ui/Tilt";
 import { about, credentials, education } from "@/data/portfolio";
 
@@ -32,7 +33,8 @@ export default function About() {
         </div>
 
         <h3 className="mt-16 font-display text-2xl font-semibold lg:mt-20">Certifications and education</h3>
-        <ul className="mt-6 grid gap-5 lg:grid-cols-3">
+        <div className="mt-6">
+        <Swipe className="lg:grid-cols-3" label="Certifications and education" names={[...credentials.map((c) => c.name), education.degree]}>
           {credentials.map((c) => (
             <li key={c.name}>
               <Tilt className="h-full">
@@ -68,7 +70,8 @@ export default function About() {
               </article>
             </Tilt>
           </li>
-        </ul>
+        </Swipe>
+        </div>
       </div>
     </section>
   );

@@ -12,6 +12,8 @@ import Contact from "@/components/home/Contact";
 export default function Home() {
   return (
     <main id="main-content" tabIndex={-1} className="relative isolate outline-none">
+      {/* On phones this picture is the first screen, before the live scene. */}
+      <link rel="preload" as="image" href="/world/core-small.webp" media="(max-width: 1023px)" fetchPriority="high" />
       <World />
       <Hero />
       <Approach />

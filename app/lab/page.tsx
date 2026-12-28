@@ -17,7 +17,7 @@ export default function LabPage() {
         <header className="flex max-w-[42rem] flex-col justify-center lg:min-h-[24rem]">
         <h1 className="display-2xl">How AI agents work, and where they fail</h1>
         <p className="lede mt-5">
-          Step through eight agent patterns one stage at a time. These are scripted simulations: no model is called. For live AI, use Ask Amar AI in the corner.
+          Step through eight agent patterns one stage at a time. These are scripted simulations: no model is called. For live AI, open Ask Amar AI.
         </p>
         </header>
         <section id="patterns" aria-label="Agent pattern simulator" className="mt-10">

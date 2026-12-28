@@ -46,18 +46,18 @@ export default function EnterpriseHub() {
 
   return (
     <div className="on-dark relative isolate overflow-hidden rounded-[var(--radius-lg)] border border-line">
-      <div data-modes="cinematic engineering" className="relative h-[24rem] sm:h-[30rem] lg:h-[42rem]">
+      <div data-modes="cinematic engineering" className="relative h-[22rem] sm:h-[30rem] lg:h-[42rem]">
         <GraphCanvas nodes={NODES} edges={EDGES} labels={LABELS} always={ALWAYS} distance={8.7} shift={0.14} turnToFocus focus={id} onSelect={select} />
       </div>
-      <div className="relative grid gap-6 p-5 sm:p-6 lg:absolute lg:inset-y-6 lg:right-6 lg:w-[25rem] lg:content-between lg:p-0 [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:static [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:w-auto [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:p-6">
-        <div role="group" aria-label="Client projects" className="flex flex-wrap gap-2">
+      <div className="relative grid gap-4 p-3 sm:gap-6 sm:p-6 lg:absolute lg:inset-y-6 lg:right-6 lg:w-[25rem] lg:content-between lg:p-0 [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:static [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:w-auto [html:not([data-mode=cinematic]):not([data-mode=engineering])_&]:lg:p-6">
+        <div role="group" aria-label="Client projects" className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
           {enterpriseProjects.map((p) => (
             <button
               key={p.id}
               type="button"
               aria-pressed={p.id === id}
               onClick={() => setId(p.id)}
-              className={`btn btn-sm border ${p.id === id ? "border-[var(--line-accent)] bg-[color-mix(in_srgb,var(--accent)_20%,var(--bg))] text-fg" : "border-line bg-[rgb(9_14_24/0.7)] text-fg-2 hover:text-fg"}`}
+              className={`btn btn-sm border max-sm:min-h-10 max-sm:px-0 max-sm:text-sm ${p.id === id ? "border-[var(--line-accent)] bg-[color-mix(in_srgb,var(--accent)_20%,var(--bg))] text-fg" : "border-line bg-[rgb(9_14_24/0.7)] text-fg-2 hover:text-fg"}`}
             >
               {p.name}
             </button>

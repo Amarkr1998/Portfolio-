@@ -1,7 +1,7 @@
 // A lit, draggable 3D graph. Drives the project hub and the technology
 // universe. Labels are HTML, positioned by the caller through onProject.
 import * as THREE from "three";
-import { createLoop, createRenderer, disposeScene, studioEnvironment, type SceneHandle, type SceneOptions } from "./env";
+import { createLoop, createRenderer, disposeScene, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
 
 export type GraphNode = { id: string; color: string; size: number; pos: [number, number, number]; shape?: "sphere" | "crystal" | "hub" };
 export type GraphEdge = { from: string; to: string };
@@ -19,20 +19,17 @@ export type GraphOptions = SceneOptions & {
 
 export type GraphHandle = SceneHandle & { setFocus: (id: string | null) => void };
 
-export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions): GraphHandle {
+export async function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions): Promise<GraphHandle> {
   const { reducedMotion, quality: q } = opts;
   const renderer = createRenderer(canvas, q, { alpha: true });
   const scene = new THREE.Scene();
-  const env = studioEnvironment(renderer);
-  scene.environment = env.texture;
-  scene.environmentIntensity = 0.6;
+  // The hero's metal: the light is painted into a small texture, so the shader
+  // is tiny. Physical materials here froze the page for up to three seconds.
+  await pause();
+  const metal = matcap(true);
+  const plain = matcap(false);
   scene.fog = new THREE.Fog("#05070c", opts.distance * 0.9, opts.distance * 1.7);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  const key = new THREE.DirectionalLight("#e4eaff", 2);
-  key.position.set(5, 8, 6);
-  const rim = new THREE.PointLight("#2f62ff", 80, 30);
-  rim.position.set(-6, -2, -4);
-  scene.add(key, rim);
 
   const root = new THREE.Group();
   scene.add(root);
@@ -43,30 +40,22 @@ export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions):
   grid.position.y = -opts.distance * 0.24;
   root.add(grid);
 
-  const byId = new Map<string, { node: GraphNode; mesh: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; v: THREE.Vector3 }>();
+  const byId = new Map<string, { node: GraphNode; mesh: THREE.Mesh; mat: THREE.MeshMatcapMaterial; base: THREE.Color; v: THREE.Vector3 }>();
   const sphere = new THREE.SphereGeometry(1, q.low ? 16 : 28, q.low ? 12 : 20);
   const crystal = new THREE.OctahedronGeometry(1, 0);
   const hub = new THREE.IcosahedronGeometry(1, 1);
   for (const node of opts.nodes) {
     const shape = node.shape ?? "sphere";
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: shape === "hub" ? "#cfd6e2" : node.color,
-      metalness: shape === "sphere" ? 0.75 : 0.95,
-      roughness: 0.24,
-      clearcoat: 0.6,
-      flatShading: shape !== "sphere",
-      emissive: node.color,
-      emissiveIntensity: shape === "hub" ? 0.05 : 0.16,
-      transparent: true,
-    });
+    const base = new THREE.Color(shape === "hub" ? "#ffffff" : node.color).multiplyScalar(1.15);
+    const mat = new THREE.MeshMatcapMaterial({ matcap: shape === "hub" ? metal : plain, color: base, flatShading: shape !== "sphere", transparent: true });
     const mesh = new THREE.Mesh(shape === "hub" ? hub : shape === "crystal" ? crystal : sphere, mat);
     mesh.position.set(...node.pos);
     mesh.scale.setScalar(node.size);
     mesh.userData.id = node.id;
     root.add(mesh);
-    byId.set(node.id, { node, mesh, mat, v: new THREE.Vector3(...node.pos) });
+    byId.set(node.id, { node, mesh, mat, base, v: new THREE.Vector3(...node.pos) });
     if (shape === "hub") {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.02, 8, 120), new THREE.MeshStandardMaterial({ color: "#b8c2d4", metalness: 1, roughness: 0.2 }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.02, 8, 120), new THREE.MeshMatcapMaterial({ matcap: metal }));
       ring.rotation.x = 1.2;
       mesh.add(ring);
     }
@@ -127,7 +116,7 @@ export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions):
       const size = o.node.size * (nid === id ? 1.35 : 1);
       o.mesh.scale.setScalar(o.mesh.scale.x + (size - o.mesh.scale.x) * k);
       o.mat.opacity += ((on ? 1 : 0.42) - o.mat.opacity) * k;
-      o.mat.emissiveIntensity += ((nid === id ? 0.6 : o.node.shape === "hub" ? 0.05 : 0.16) - o.mat.emissiveIntensity) * k;
+      o.mat.color.lerp(c.copy(o.base).multiplyScalar(nid === id ? 1.5 : 1), k);
       if (o.node.shape) o.mesh.rotation.y = time * 0.25;
     }
     edges.forEach((e, i) => {
@@ -231,6 +220,8 @@ export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions):
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
+  await renderer.compileAsync(scene, camera).catch(() => {});
+  await warmUp(renderer);
   const loop = createLoop(renderer, frame, resize);
   if (!reducedMotion) loop.start();
 
@@ -238,7 +229,7 @@ export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions):
     setFocus(id) {
       focus = id;
       const o = opts.turnToFocus && id ? byId.get(id) : null;
-      if (o) turn = -Math.atan2(o.v.x, o.v.z) - 0.55;
+      if (o) turn = -Math.atan2(o.v.x, o.v.z) - (canvas.clientWidth > 700 ? 0.55 : 0);
       paint();
       still();
     },
@@ -256,7 +247,8 @@ export function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOptions):
       canvas.removeEventListener("pointercancel", leave);
       canvas.removeEventListener("pointerleave", leave);
       disposeScene(scene);
-      env.dispose();
+      metal.dispose();
+      plain.dispose();
       renderer.dispose();
     },
   };

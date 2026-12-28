@@ -1,6 +1,6 @@
 # Amar Kumar: portfolio
 
-The portfolio site of Amar Kumar, Java Full Stack Developer. Next.js 16, React 19, TypeScript,
+The portfolio site of Amar Kumar, AI Java Full Stack Developer. Next.js 16, React 19, TypeScript,
 Tailwind CSS 4 and Three.js, with a server-side assistant backed by Azure OpenAI.
 
 All professional content is in [`data/portfolio.ts`](data/portfolio.ts). The pages, Recruiter page,
@@ -46,10 +46,13 @@ The mode is remembered, and switching keeps the visitor's place on the page.
 
 | Mode | Difference |
 | --- | --- |
-| Cinematic | Everything, including 3D. The opening sequence plays once a session and can be skipped |
+| Cinematic | Everything, including 3D. The opening sequence plays once a session on larger screens and can be skipped |
 | Recruiter | Summary, resume and contact first. No 3D |
 | Engineering | 3D, plus design problems and decisions |
 | Lite | No 3D or motion. Default when the browser asks to save data |
+
+Below 1024 px the site uses a phone layout: a dock for the main sections and the assistant, and rows of
+cards to swipe through.
 
 Reduced-motion visitors never get the opening sequence. Without WebGL, the 3D views give way to
 the buttons and lists that sit beside them.

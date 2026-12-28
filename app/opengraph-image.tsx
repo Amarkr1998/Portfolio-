@@ -1,7 +1,7 @@
 import { OG_SIZE, renderOgImage } from "@/lib/og";
 import { hero } from "@/data/portfolio";
 
-export const alt = "Amar Kumar — Java Full Stack Developer. Engineering enterprise applications with clarity and purpose.";
+export const alt = "Amar Kumar — AI Java Full Stack Developer. Engineering enterprise applications with clarity and purpose.";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

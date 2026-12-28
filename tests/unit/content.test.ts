@@ -35,7 +35,7 @@ describe("content", () => {
     for (const p of PASSAGES) expect(p.text).not.toMatch(/localhost|\b10\.\d+\.\d+|192\.168|\.gov\.in|\.nic\.in/);
   });
   it("names the current role and credentials", () => {
-    expect(profile.current.role).toBe("Java Full Stack Developer");
+    expect(profile.current.role).toBe("AI Java Full Stack Developer");
     expect(credentials).toHaveLength(2);
   });
 });

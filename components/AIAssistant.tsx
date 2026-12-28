@@ -86,12 +86,36 @@ export default function AIAssistant() {
   useEffect(() => {
     if (!open) return;
     const launcher = launchRef.current;
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    // On phones, focusing the box would raise the keyboard over the suggestions.
+    requestAnimationFrame(() => (docked ? inputRef.current : panelRef.current)?.focus({ preventScroll: true }));
     return () => {
       // Whatever had focus is gone with the panel, so go back to its button.
       requestAnimationFrame(() => (!document.activeElement || document.activeElement === document.body) && launcher?.focus({ preventScroll: true }));
     };
+    // Only on opening: resizing the window shouldn't move focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // As a sheet it holds the page still and keeps to the part of the screen the
+  // keyboard leaves free, which Safari only reports through visualViewport.
+  useEffect(() => {
+    if (!open || docked) return;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const fit = () => {
+      panelRef.current?.style.setProperty("--vv-h", `${vv?.height ?? window.innerHeight}px`);
+      panelRef.current?.style.setProperty("--vv-top", `${vv?.offsetTop ?? 0}px`);
+    };
+    fit();
+    root.style.overflow = "hidden";
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    return () => {
+      root.style.overflow = "";
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+    };
+  }, [open, docked]);
 
   useEffect(() => {
     if (!open || commandPaletteOpen) return;
@@ -163,12 +187,12 @@ export default function AIAssistant() {
         onPointerLeave={() => setNear(false)}
         onFocus={() => setNear(true)}
         onBlur={() => setNear(false)}
-        className={`ai-launch on-dark no-print fixed bottom-4 right-4 z-[90] flex h-14 items-center gap-2.5 rounded-full pl-1.5 pr-1.5 text-fg sm:bottom-6 sm:right-6 sm:pr-5 ${open ? "invisible" : ""}`}
+        className={`ai-launch on-dark no-print fixed bottom-6 right-6 z-[90] flex h-14 items-center gap-2.5 rounded-full pl-1.5 pr-5 text-fg max-lg:hidden ${open ? "invisible" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
         <AgentOrb size={46} state={near ? "speaking" : "idle"} still={still || !near || open} />
-        <span className="sr-only font-medium sm:not-sr-only">Ask Amar AI</span>
+        <span className="font-medium">Ask Amar AI</span>
       </button>
 
       <AnimatePresence>
@@ -176,6 +200,7 @@ export default function AIAssistant() {
           <motion.div
             ref={panelRef}
             role="dialog"
+            tabIndex={-1}
             aria-modal={docked ? undefined : true}
             aria-labelledby="ask-amar-title"
             aria-describedby="ask-amar-help"

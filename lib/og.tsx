@@ -37,7 +37,7 @@ export function renderOgImage({ eyebrow, title, subtitle }: { eyebrow: string; t
           <div style={{ display: "flex", flexDirection: "column" }}>
             <span style={{ fontSize: 20, letterSpacing: 4, color: C.accent, textTransform: "uppercase" }}>{eyebrow}</span>
             <span style={{ marginTop: 14, fontSize: 30, fontWeight: 600 }}>Amar Kumar</span>
-            <span style={{ fontSize: 22, color: C.fg2 }}>Java Full Stack Developer · New Delhi</span>
+            <span style={{ fontSize: 22, color: C.fg2 }}>AI Java Full Stack Developer · New Delhi</span>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

@@ -23,7 +23,7 @@ export default function SelectedWork() {
 
         <article
           aria-labelledby="study-cred"
-          className="reveal mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
+          className="reveal mt-16 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
         >
           <div>
             <h3 id="study-cred" className="display-md">

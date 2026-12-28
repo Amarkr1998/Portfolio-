@@ -5,6 +5,7 @@ import { UIStateProvider } from "@/components/providers/UIStateProvider";
 import ClientWidgets from "@/components/providers/ClientWidgets";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import Dock from "@/components/site/Dock";
 import { modeInitScript, themeInitScript } from "@/lib/init-scripts";
 import { caseStudies, credentials, education, profile, skillGroups, socials } from "@/data/portfolio";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   creator: profile.name,
   keywords: [
     "Amar Kumar",
+    "AI Java Full Stack Developer",
     "Java Full Stack Developer",
     "Java Full Stack Engineer",
     "Spring Boot Developer",
@@ -53,10 +55,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
+  appleWebApp: { capable: true, title: "Amar Kumar", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#05070c",
+  // Full screen on phones with a notch; the edges are padded in globals.css.
+  viewportFit: "cover",
   // Lets the chat panel shrink with the on-screen keyboard instead of
   // being covered by it.
   interactiveWidget: "resizes-content",
@@ -117,6 +122,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           <div className="flex-1">{children}</div>
           <Footer />
+          <Dock />
           <ClientWidgets />
         </UIStateProvider>
       </body>

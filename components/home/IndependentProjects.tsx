@@ -6,6 +6,8 @@ import { getRepoActivity } from "@/lib/github";
 import { GithubIcon } from "@/components/ui/icons";
 import SectionHeader from "@/components/home/SectionHeader";
 import FlowStrip from "@/components/work/FlowStrip";
+import ShowMore from "@/components/ui/ShowMore";
+import Swipe from "@/components/ui/Swipe";
 import TechChip from "@/components/ui/TechChip";
 
 const featured = independentProjects.filter((p) => p.featured);
@@ -48,7 +50,8 @@ export default async function IndependentProjects() {
           ))}
         </div>
 
-        <ul className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="mt-6">
+        <Swipe className="lg:grid-cols-3" label="More projects" names={featured.map((p) => p.title)}>
           {featured.map((p) => (
             <li key={p.repo} className="reveal">
               <a href={repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="panel card-lift group flex h-full flex-col p-6 sm:p-7">
@@ -71,19 +74,20 @@ export default async function IndependentProjects() {
               </a>
             </li>
           ))}
-        </ul>
+        </Swipe>
+        </div>
 
-        <div className="mt-20 flex flex-wrap items-baseline justify-between gap-4">
+        <div className="mt-14 lg:mt-20 flex flex-wrap items-baseline justify-between gap-4">
           <h3 className="display-md">More on GitHub</h3>
           <a href={githubProfile} target="_blank" rel="noopener noreferrer" className="link-u link-u-static inline-flex items-center gap-2 font-medium">
             <GithubIcon size={18} /> All repositories
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </div>
-        <ul className="mt-6 grid border-t border-line-strong lg:grid-cols-2 lg:gap-x-14">
+        <ShowMore label={`Show all ${more.length}`} className="mt-6 grid border-t border-line-strong lg:grid-cols-2 lg:gap-x-14">
           {more.map((p) => (
             <li key={p.repo} className="border-b border-line">
-              <a href={repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="group block py-7">
+              <a href={repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="group block py-5 lg:py-7">
                 <span className="flex items-baseline justify-between gap-4">
                   <span className="font-display text-xl font-semibold text-fg group-hover:text-accent">{p.title}</span>
                   <span className="text-sm text-fg-2">{p.domain}</span>
@@ -95,7 +99,7 @@ export default async function IndependentProjects() {
               </a>
             </li>
           ))}
-        </ul>
+        </ShowMore>
       </div>
     </section>
   );

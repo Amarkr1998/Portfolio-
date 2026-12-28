@@ -51,12 +51,13 @@ export default function GraphCanvas({
     let cancelled = false;
     let started = false;
     let near = false;
+    const widths = new Map<string, number>();
     const apply = () => handle.current?.setActive(near && document.visibilityState === "visible");
     const start = async () => {
       const { detectQuality } = await import("./env");
       const { createGraphScene } = await import("./graphScene");
       if (cancelled) return;
-      handle.current = createGraphScene(canvas, {
+      const h = await createGraphScene(canvas, {
         nodes,
         edges,
         distance,
@@ -68,15 +69,29 @@ export default function GraphCanvas({
         onHover: setHovered,
         onSelect: (id) => live.current.onSelect(id),
         onProject: (pts) => {
-          for (const p of pts) {
+          const narrow = canvas.clientWidth < 640;
+          const placed: { x: number; y: number; half: number }[] = [];
+          for (const p of narrow ? [...pts].sort((a, b) => a.y - b.y) : pts) {
             const l = labelEls.current.get(p.id);
             if (!l) continue;
-            l.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translateX(-50%)`;
+            // Names stay inside a narrow frame instead of being cut off.
+            const half = (widths.get(p.id) ?? widths.set(p.id, l.offsetWidth / 2).get(p.id)!) + 6;
+            const x = Math.max(half, Math.min(canvas.clientWidth - half, p.x));
+            // In a small frame, a name that would cover another moves below it.
+            let y = p.y;
+            if (narrow && l.style.opacity !== "0") {
+              for (const o of placed) if (Math.abs(o.x - x) < o.half + half - 8 && Math.abs(o.y - y) < 21) y = o.y + 21;
+              placed.push({ x, y, half });
+            }
+            l.style.visibility = "visible";
+            l.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`;
             l.style.setProperty("--depth", String(Math.min(1, Math.max(0.75, 0.95 + p.depth * 0.3)).toFixed(2)));
           }
         },
       });
-      handle.current.setFocus(live.current.focus);
+      if (cancelled) return h.dispose();
+      handle.current = h;
+      h.setFocus(live.current.focus);
       apply();
     };
     const io = new IntersectionObserver(
@@ -88,7 +103,7 @@ export default function GraphCanvas({
         }
         apply();
       },
-      { rootMargin: "200px" }
+      { rootMargin: "900px 0px" } // ready before it is reached
     );
     io.observe(el);
     const onLost = (e: Event) => {
@@ -135,8 +150,8 @@ export default function GraphCanvas({
                 if (el) labelEls.current.set(n.id, el);
                 else labelEls.current.delete(n.id);
               }}
-              className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-md bg-[rgb(5_9_20/0.82)] px-2 py-0.5 text-[0.9375rem] leading-tight transition-opacity duration-200 ${n.id === active ? "z-10 font-semibold text-fg" : "text-fg"}`}
-              style={{ opacity: show ? "var(--depth, 1)" : 0 }}
+              className={`pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-md bg-[rgb(5_9_20/0.82)] px-2 py-0.5 text-[0.8125rem] leading-tight sm:text-[0.9375rem] transition-opacity duration-200 ${n.shape === "hub" ? "max-sm:hidden" : ""} ${n.id === active ? "z-10 font-semibold text-fg" : "text-fg"}`}
+              style={{ visibility: "hidden", opacity: show ? "var(--depth, 1)" : 0 }}
             >
               {labels[n.id]}
             </span>
