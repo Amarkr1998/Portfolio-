@@ -1,7 +1,7 @@
 // A lit, draggable 3D graph. Drives the project hub and the technology
 // universe. Labels are HTML, positioned by the caller through onProject.
 import * as THREE from "three";
-import { createLoop, createRenderer, disposeScene, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
+import { createLoop, createRenderer, disposeScene, compiled, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
 
 export type GraphNode = { id: string; color: string; size: number; pos: [number, number, number]; shape?: "sphere" | "crystal" | "hub" };
 export type GraphEdge = { from: string; to: string };
@@ -220,7 +220,7 @@ export async function createGraphScene(canvas: HTMLCanvasElement, opts: GraphOpt
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   resize();
-  await renderer.compileAsync(scene, camera).catch(() => {});
+  await compiled([renderer.compileAsync(scene, camera)]);
   await warmUp(renderer);
   const loop = createLoop(renderer, frame, resize);
   if (!reducedMotion) loop.start();

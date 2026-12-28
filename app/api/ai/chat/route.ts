@@ -74,13 +74,19 @@ export async function POST(req: NextRequest) {
   });
 
   const encoder = new TextEncoder();
+  // Safari and some mobile networks hold a reply back until it has some size.
+  // Spaces after the first event get it through at once; JSON ignores them.
+  let pad = " ".repeat(2048);
   const stream = new ReadableStream<Uint8Array>({
     async pull(c) {
       const next: IteratorResult<AgentEvent, void> = await events.next();
       if (next.done) {
         clearTimeout(timer);
         c.close();
-      } else c.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
+      } else {
+        c.enqueue(encoder.encode(`${JSON.stringify(next.value)}${pad}\n`));
+        pad = "";
+      }
     },
     cancel() {
       clearTimeout(timer);

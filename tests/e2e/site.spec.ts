@@ -283,6 +283,42 @@ test("a drafted email waits for approval, and a failed answer can be retried", a
   expect(decodeURIComponent(popup.url())).toContain("Hello Amar, edited");
 });
 
+test("a connection cut before the answer is picked up again", async ({ page }) => {
+  let tries = 0;
+  await page.route("**/api/ai/chat", (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    if (++tries === 1) return route.abort("connectionreset");
+    return route.fulfill({ contentType: "application/x-ndjson", body: `{"t":"step","id":0,"label":"Searched the portfolio","state":"done"}${" ".repeat(2048)}\n{"t":"mode","v":"ai"}\n{"t":"text","v":"Back again."}\n{"t":"end","sources":[],"followUps":[]}\n` });
+  });
+  await page.goto("/recruiter");
+  await page.getByRole("button", { name: "Ask Amar AI" }).click();
+  const panel = page.getByRole("dialog", { name: "Ask Amar AI" });
+  await panel.getByLabel("Your question").fill("Hello");
+  await panel.getByLabel("Your question").press("Enter");
+  await expect(panel.getByText("Back again.")).toBeVisible();
+  await expect(panel.getByRole("alert")).toHaveCount(0);
+});
+
+test("the 3D comes back after the device takes its graphics memory", async ({ page }) => {
+  await page.goto("/");
+  await needsGraphicsCard(page);
+  const shown = () => page.locator(".world canvas").evaluate((c) => getComputedStyle(c).opacity);
+  await expect.poll(shown, { timeout: 20_000 }).toBe("1");
+  await page.locator(".world canvas").evaluate((c) => (c as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect.poll(shown).not.toBe("1");
+  await expect.poll(shown, { timeout: 15_000 }).toBe("1");
+});
+
+test("with reduced motion the 3D stands still until it is turned on", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Turn on 3D motion" }).click();
+  await expect(page.getByRole("button", { name: "Turn on 3D motion" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Turn on 3D motion" })).toHaveCount(0);
+});
+
 test("a request that gets no reply is sent again", async ({ page }) => {
   let tries = 0;
   await page.route("**/api/ai/chat", (route) => {

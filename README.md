@@ -49,12 +49,12 @@ The mode is remembered, and switching keeps the visitor's place on the page.
 | Cinematic | Everything, including 3D. The opening sequence plays once a session on larger screens and can be skipped |
 | Recruiter | Summary, resume and contact first. No 3D |
 | Engineering | 3D, plus design problems and decisions |
-| Lite | No 3D or motion. Default when the browser asks to save data |
+| Lite | No 3D or motion |
 
 Below 1024 px the site uses a phone layout: a dock for the main sections and the assistant, and rows of
 cards to swipe through.
 
-Reduced-motion visitors never get the opening sequence. Without WebGL, the 3D views give way to
+Reduced-motion visitors never get the opening sequence, and the 3D stands still until they turn it on. Without WebGL, the 3D views give way to
 the buttons and lists that sit beside them.
 
 ## What is real and what is simulated

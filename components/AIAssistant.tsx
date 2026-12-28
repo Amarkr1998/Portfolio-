@@ -10,6 +10,7 @@ import AgentOrb from "@/components/assistant/AgentOrb";
 import { useAgent } from "@/components/assistant/useAgent";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useMode } from "@/hooks/useMode";
+import { useStillScenes } from "@/hooks/useSceneMotion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useTheme } from "@/hooks/useTheme";
 import { caseStudies } from "@/data/portfolio";
@@ -40,7 +41,8 @@ export default function AIAssistant() {
   const { mode, setMode, scenes } = useMode();
   const reducedMotion = useReducedMotion();
   const docked = useDocked();
-  const still = reducedMotion || !scenes;
+  const quiet = useStillScenes();
+  const still = quiet || !scenes;
   const [input, setInput] = useState("");
   const [wide, setWide] = useState(false);
   const [hint, setHint] = useState("");

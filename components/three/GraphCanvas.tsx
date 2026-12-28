@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMode } from "@/hooks/useMode";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useStillScenes } from "@/hooks/useSceneMotion";
 import type { GraphEdge, GraphHandle, GraphNode } from "./graphScene";
 
 /**
@@ -38,7 +38,8 @@ export default function GraphCanvas({
   const [state, setState] = useState<"idle" | "ready" | "failed">("idle");
   const [hovered, setHovered] = useState<string | null>(null);
   const { scenes } = useMode();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useStillScenes();
+  const [life, setLife] = useState(0);
   const live = useRef({ onSelect, focus });
   useEffect(() => {
     live.current = { onSelect, focus };
@@ -51,8 +52,14 @@ export default function GraphCanvas({
     let cancelled = false;
     let started = false;
     let near = false;
+    let lost = false; // the phone took the graphics memory: rebuild when next seen
+    let revival = 0;
     const widths = new Map<string, number>();
-    const apply = () => handle.current?.setActive(near && document.visibilityState === "visible");
+    const apply = () => {
+      const seen = near && document.visibilityState === "visible";
+      if (seen && lost) return setLife((n) => n + 1);
+      handle.current?.setActive(seen);
+    };
     const start = async () => {
       const { detectQuality } = await import("./env");
       const { createGraphScene } = await import("./graphScene");
@@ -108,12 +115,16 @@ export default function GraphCanvas({
     io.observe(el);
     const onLost = (e: Event) => {
       e.preventDefault();
-      setState("failed");
+      if (life >= 5) return setState("failed");
+      setState("idle");
+      lost = true;
+      revival = window.setTimeout(apply, 600);
     };
     canvas.addEventListener("webglcontextlost", onLost);
     document.addEventListener("visibilitychange", apply);
     return () => {
       cancelled = true;
+      clearTimeout(revival);
       io.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       document.removeEventListener("visibilitychange", apply);
@@ -121,7 +132,7 @@ export default function GraphCanvas({
       handle.current = null;
       setState("idle");
     };
-  }, [nodes, edges, distance, shift, turnToFocus, reducedMotion, scenes]);
+  }, [nodes, edges, distance, shift, turnToFocus, reducedMotion, scenes, life]);
 
   useEffect(() => handle.current?.setFocus(focus), [focus]);
 
@@ -134,7 +145,7 @@ export default function GraphCanvas({
   return (
     <div ref={wrap} aria-hidden="true" className="scene-bg absolute inset-0 overflow-hidden">
       <canvas
-        key={String(reducedMotion)}
+        key={`${reducedMotion}-${life}`}
         ref={canvasRef}
         className="h-full w-full cursor-grab touch-pan-y transition-opacity duration-700 active:cursor-grabbing"
         style={{ opacity: state === "ready" ? 1 : 0 }}

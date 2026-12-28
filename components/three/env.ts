@@ -33,7 +33,9 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
  */
 export function createRenderer(canvas: HTMLCanvasElement, q: Quality, { alpha = false, antialias = !q.low } = {}) {
   const options = { antialias, powerPreference: "high-performance" } as const;
-  const context = canvas.getContext("webgl2", { ...options, alpha: true, depth: true, stencil: false, failIfMajorPerformanceCaveat: true });
+  // Some phones report a "performance caveat" for a perfectly good graphics chip.
+  const phone = window.matchMedia("(pointer: coarse)").matches;
+  const context = canvas.getContext("webgl2", { ...options, alpha: true, depth: true, stencil: false, failIfMajorPerformanceCaveat: !phone });
   if (!context) throw new Error("NO_WEBGL");
   // Browsers don't always count their own software renderer as slow.
   const info = context.getExtension("WEBGL_debug_renderer_info");
@@ -82,7 +84,11 @@ export function matcap(lit: boolean) {
   return t;
 }
 
-// Compiling shaders on first draw freezes the page. Each program also looks up
+// Compiles ahead of the first draw, which would otherwise freeze the page. Some
+// drivers never report that they are done, so it doesn't wait for ever.
+export const compiled = (work: Promise<unknown>[]) => Promise.race([Promise.all(work).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+
+// Each program also looks up
 // its uniforms on first use, so that is spread over several tasks.
 export async function warmUp(renderer: THREE.WebGLRenderer) {
   for (const p of [...(renderer.info.programs ?? [])]) {
@@ -108,16 +114,21 @@ export function createLoop(renderer: THREE.WebGLRenderer, frame: (time: number, 
   let last = 0;
   let time = 0;
   let slow = 0;
+  // Phones in low power mode run at a steady 30 frames a second. That is the
+  // system's choice, not a scene too heavy to draw, so it mustn't get blurred.
+  const small = window.innerWidth < 1024;
+  const limit = small ? 0.042 : 0.028;
+  const floor = small ? 1 : 0.75;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const raw = last ? (now - last) / 1000 : 0.016;
     last = now;
     const dt = Math.min(0.05, Math.max(0, raw));
     time += dt;
-    slow = raw > 0.028 ? slow + 1 : Math.max(0, slow - 2);
+    slow = raw > limit ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 45) {
-      if (renderer.getPixelRatio() > 0.75) {
-        renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * 0.8));
+      if (renderer.getPixelRatio() > floor) {
+        renderer.setPixelRatio(Math.max(floor, renderer.getPixelRatio() * 0.8));
         onRatio();
       } else onStillSlow?.();
       slow = 0;

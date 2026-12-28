@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Play } from "lucide-react";
 import { useMode } from "@/hooks/useMode";
 import { INTRO_STORAGE_KEY } from "@/lib/init-scripts";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { turnOnSceneMotion, useStillScenes } from "@/hooks/useSceneMotion";
 import type { Stage, WorldHandle } from "@/components/three/worldScene";
 import { LAYERS } from "./layers";
 
@@ -32,7 +33,8 @@ export default function World() {
   const place = useRef({ stage: "core" as Stage, layer: 1, onScreen: true });
   const [stage, setStage] = useState<Stage>("core");
   const [visible, setVisible] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useStillScenes();
+  const [life, setLife] = useState(0); // counts rebuilds after the phone took the graphics memory
   const { mode } = useMode();
   const on = mode === "cinematic" || mode === "engineering";
 
@@ -123,32 +125,65 @@ export default function World() {
     // Phones show the still first and get the live scene once the page is usable.
     let id = 0;
     const wait = window.setTimeout(() => {
-      id = Number(idle(() => void start().catch(() => setVisible(false)), { timeout: 1000 }));
-    }, window.innerWidth < 1024 ? 1800 : 0);
+      id = Number(idle(() => void start().catch(() => setVisible(false)), { timeout: 600 }));
+    }, window.innerWidth < 1024 && !life ? 500 : 0);
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       handle.current?.setPointer?.((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     };
+    // A finger moves the scene too, and so does tilting the phone where that
+    // needs no permission.
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) handle.current?.setPointer?.((t.clientX / window.innerWidth) * 2.4 - 1.2, (t.clientY / window.innerHeight) * 2 - 1);
+    };
+    const onTouchEnd = () => handle.current?.setPointer?.(0, 0);
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      const to = (v: number) => Math.max(-1, Math.min(1, v / 28));
+      handle.current?.setPointer?.(to(e.gamma), to(e.beta - 45));
+    };
+    const tilts = window.matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in window && !("requestPermission" in DeviceOrientationEvent);
+
+    // Phones take graphics memory back when another app needs it. Show the
+    // still, and build the scene again once the page is in front.
+    let revival = 0;
+    const revive = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", revive);
+      setLife((n) => n + 1);
+    };
     const onLost = (e: Event) => {
       e.preventDefault();
       setVisible(false);
+      if (cancelled || life >= 5) return;
+      document.addEventListener("visibilitychange", revive);
+      revival = window.setTimeout(revive, 600);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    if (tilts) window.addEventListener("deviceorientation", onTilt);
     document.addEventListener("visibilitychange", apply);
     canvas.addEventListener("webglcontextlost", onLost);
     return () => {
       cancelled = true;
       clearTimeout(wait);
       cancelIdle(id);
+      clearTimeout(revival);
+      document.removeEventListener("visibilitychange", revive);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("deviceorientation", onTilt);
       document.removeEventListener("visibilitychange", apply);
       canvas.removeEventListener("webglcontextlost", onLost);
       handle.current?.dispose();
       handle.current = null;
       setVisible(false);
     };
-  }, [on, reducedMotion]);
+  }, [on, reducedMotion, life]);
 
   // Any sign of intent ends the opening sequence.
   useEffect(() => {
@@ -176,7 +211,7 @@ export default function World() {
       <div aria-hidden="true" className="world no-print">
         <div className="world-still" data-form={stage} data-covered={visible} />
         {/* Keyed so a disposed WebGL context is never reused. */}
-        <canvas key={`${on}-${reducedMotion}`} ref={canvasRef} className="absolute inset-0 h-full w-full transition-opacity duration-700" style={{ opacity: visible ? 1 : 0 }} />
+        <canvas key={`${on}-${reducedMotion}-${life}`} ref={canvasRef} className="absolute inset-0 h-full w-full transition-opacity duration-700" style={{ opacity: visible ? 1 : 0 }} />
         {visible &&
           LAYERS.map((l, i) => (
             <span
@@ -191,6 +226,12 @@ export default function World() {
             </span>
           ))}
       </div>
+      {on && reducedMotion && (
+        <button type="button" className="motion-offer btn btn-secondary btn-sm no-print" onClick={turnOnSceneMotion}>
+          <Play size={15} aria-hidden="true" />
+          Turn on 3D motion
+        </button>
+      )}
       <button type="button" className="intro-only btn btn-secondary btn-sm fixed bottom-6 right-6 z-40" onClick={endIntro}>
         Skip intro
       </button>

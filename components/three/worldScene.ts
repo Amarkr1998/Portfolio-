@@ -8,7 +8,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { createCore } from "./core";
-import { createLoop, createRenderer, disposeScene, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
+import { createLoop, createRenderer, disposeScene, compiled, matcap, pause, warmUp, type SceneHandle, type SceneOptions } from "./env";
 import { LAYERS } from "@/components/world/layers";
 
 const BG = "#04060d";
@@ -479,7 +479,7 @@ export async function createWorldScene(
   // Compiling shaders on first draw would freeze the page on a cold start.
   // The programs depend on the render target, so compile for the one used.
   if (composer) renderer.setRenderTarget(composer.renderTarget1);
-  const compiled = [renderer.compileAsync(scene, camera)];
+  const jobs = [renderer.compileAsync(scene, camera)];
   if (bloom) {
     // A program is only reused when the geometry has the same attributes, and
     // the passes draw a shape without normals.
@@ -487,7 +487,7 @@ export async function createWorldScene(
     const compile = (materials: THREE.Material[]) => {
       const passes = new THREE.Scene();
       for (const m of materials) passes.add(new THREE.Mesh(quad, m));
-      compiled.push(renderer.compileAsync(passes, camera));
+      jobs.push(renderer.compileAsync(passes, camera));
     };
     // What the output pass sets for this renderer when it first draws.
     output.material.defines = { SRGB_TRANSFER: "", ACES_FILMIC_TONE_MAPPING: "" };
@@ -496,7 +496,7 @@ export async function createWorldScene(
     compile([grade.material]); // the last pass draws to the screen
   }
   renderer.setRenderTarget(null);
-  await Promise.all(compiled).catch(() => {});
+  await compiled(jobs);
   await pause();
   await warmUp(renderer);
 

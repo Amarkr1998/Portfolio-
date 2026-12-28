@@ -6,6 +6,8 @@ import { BriefcaseBusiness, House, Layers, Mail } from "lucide-react";
 import AgentOrb from "@/components/assistant/AgentOrb";
 import { useUIState } from "@/components/providers/UIStateProvider";
 import { useActiveSection } from "@/hooks/useActiveSection";
+import { useMode } from "@/hooks/useMode";
+import { useStillScenes } from "@/hooks/useSceneMotion";
 
 const TABS = [
   { href: "/#top", label: "Home", icon: House, on: ["approach"] },
@@ -19,6 +21,8 @@ const TABS = [
 export default function Dock() {
   const home = usePathname() === "/";
   const active = useActiveSection(home) ?? "approach";
+  const still = useStillScenes();
+  const { scenes } = useMode();
   const { aiChatOpen, setAiChatOpen } = useUIState();
   return (
     <nav aria-label="Quick links" className="dock on-dark no-print">
@@ -30,7 +34,7 @@ export default function Dock() {
           </Link>
         ) : (
           <button key="ask" type="button" className="dock-ask" aria-haspopup="dialog" aria-expanded={aiChatOpen} aria-label="Ask Amar AI" onClick={() => setAiChatOpen(true)}>
-            <AgentOrb size={52} still />
+            <AgentOrb size={52} still={still || !scenes || aiChatOpen} />
           </button>
         )
       )}

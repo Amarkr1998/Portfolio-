@@ -921,6 +921,12 @@ html:not([data-intro="play"]) .intro-only {
 .hero {
   min-height: 100svh;
 }
+.motion-offer {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-h) + 0.5rem);
+  right: var(--gutter);
+}
 /* ---- The 3D world and what sits on it (components/world) ---- */
 /* As tall as the screen with the browser's bars hidden, so the scene doesn't
    jump and redraw each time they slide away. */

@@ -229,13 +229,14 @@ export default function AgentOrb({ size, state = "idle", still = false, classNam
     let speed = SPEED.idle;
     let open = 0;
     const loop = (ms: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!big && ms - before < 30) return; // small ones look the same at half the work
       const dt = Math.min(0.05, (ms - (before || ms)) / 1000);
       before = ms;
       speed += (SPEED[live.current] - speed) * dt * 4;
       open += ((live.current === "working" ? 1 : 0) - open) * dt * 5;
       turn += dt * speed;
       draw(ms / 1000, turn, open);
-      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
